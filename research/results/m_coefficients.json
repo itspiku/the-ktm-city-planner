@@ -1,0 +1,231 @@
+{
+ "intercept_c": 33.870593,
+ "tree_calibration_factor": 2.103,
+ "coefficients": [
+  {
+   "feature": "tree_frac_r100",
+   "label": "tree canopy within 100 m",
+   "c_per_sd": -0.6615,
+   "c_per_unit": -6.0491,
+   "sign_rule": "can only cool",
+   "tree_calibrated": true,
+   "used": true
+  },
+  {
+   "feature": "tree_frac_r600",
+   "label": "tree canopy within 600 m",
+   "c_per_sd": -0.4618,
+   "c_per_unit": -7.4776,
+   "sign_rule": "can only cool",
+   "tree_calibrated": true,
+   "used": true
+  },
+  {
+   "feature": "elev",
+   "label": "elevation",
+   "c_per_sd": -0.247,
+   "c_per_unit": -0.0174,
+   "sign_rule": "can only cool",
+   "tree_calibrated": false,
+   "used": true
+  },
+  {
+   "feature": "water_frac_r100",
+   "label": "water within 100 m",
+   "c_per_sd": -0.1987,
+   "c_per_unit": -5.3558,
+   "sign_rule": "can only cool",
+   "tree_calibrated": false,
+   "used": true
+  },
+  {
+   "feature": "slope_deg",
+   "label": "slope",
+   "c_per_sd": -0.1746,
+   "c_per_unit": -0.0508,
+   "sign_rule": "free",
+   "tree_calibrated": false,
+   "used": true
+  },
+  {
+   "feature": "log_dist_water",
+   "label": "distance from water",
+   "c_per_sd": 0.0921,
+   "c_per_unit": 0.0822,
+   "sign_rule": "can only warm",
+   "tree_calibrated": false,
+   "used": true
+  },
+  {
+   "feature": "tree_frac",
+   "label": "tree canopy",
+   "c_per_sd": -0.0817,
+   "c_per_unit": -0.4978,
+   "sign_rule": "can only cool",
+   "tree_calibrated": true,
+   "used": true
+  },
+  {
+   "feature": "northness",
+   "label": "north-facing slope",
+   "c_per_sd": -0.071,
+   "c_per_unit": -1.0286,
+   "sign_rule": "can only cool",
+   "tree_calibrated": false,
+   "used": true
+  },
+  {
+   "feature": "bldg_cover",
+   "label": "building footprint",
+   "c_per_sd": 0.0407,
+   "c_per_unit": 0.198,
+   "sign_rule": "can only warm",
+   "tree_calibrated": false,
+   "used": true
+  },
+  {
+   "feature": "bare_frac",
+   "label": "bare ground",
+   "c_per_sd": 0.0332,
+   "c_per_unit": 0.4976,
+   "sign_rule": "free",
+   "tree_calibrated": false,
+   "used": true
+  },
+  {
+   "feature": "bldg_height_mean",
+   "label": "building height",
+   "c_per_sd": 0.0308,
+   "c_per_unit": 0.0074,
+   "sign_rule": "free",
+   "tree_calibrated": false,
+   "used": true
+  },
+  {
+   "feature": "road_frac",
+   "label": "road surface",
+   "c_per_sd": 0.0306,
+   "c_per_unit": 0.214,
+   "sign_rule": "can only warm",
+   "tree_calibrated": false,
+   "used": true
+  },
+  {
+   "feature": "green_low_frac",
+   "label": "grass & shrubs",
+   "c_per_sd": -0.0,
+   "c_per_unit": -0.0,
+   "sign_rule": "can only cool",
+   "tree_calibrated": false,
+   "used": false
+  },
+  {
+   "feature": "water_frac",
+   "label": "water",
+   "c_per_sd": -0.0,
+   "c_per_unit": -0.0,
+   "sign_rule": "can only cool",
+   "tree_calibrated": false,
+   "used": false
+  },
+  {
+   "feature": "built_frac",
+   "label": "built-up surface",
+   "c_per_sd": 0.0,
+   "c_per_unit": 0.0,
+   "sign_rule": "can only warm",
+   "tree_calibrated": false,
+   "used": false
+  },
+  {
+   "feature": "albedo",
+   "label": "surface brightness",
+   "c_per_sd": -0.0,
+   "c_per_unit": -0.0,
+   "sign_rule": "can only cool",
+   "tree_calibrated": false,
+   "used": false
+  },
+  {
+   "feature": "tree_frac_r300",
+   "label": "tree canopy within 300 m",
+   "c_per_sd": -0.0,
+   "c_per_unit": -0.0,
+   "sign_rule": "can only cool",
+   "tree_calibrated": true,
+   "used": false
+  },
+  {
+   "feature": "green_low_frac_r100",
+   "label": "grass within 100 m",
+   "c_per_sd": -0.0,
+   "c_per_unit": -0.0,
+   "sign_rule": "can only cool",
+   "tree_calibrated": false,
+   "used": false
+  },
+  {
+   "feature": "green_low_frac_r300",
+   "label": "grass within 300 m",
+   "c_per_sd": -0.0,
+   "c_per_unit": -0.0,
+   "sign_rule": "can only cool",
+   "tree_calibrated": false,
+   "used": false
+  },
+  {
+   "feature": "green_low_frac_r600",
+   "label": "grass within 600 m",
+   "c_per_sd": -0.0,
+   "c_per_unit": -0.0,
+   "sign_rule": "can only cool",
+   "tree_calibrated": false,
+   "used": false
+  },
+  {
+   "feature": "built_frac_r100",
+   "label": "built-up within 100 m",
+   "c_per_sd": 0.0,
+   "c_per_unit": 0.0,
+   "sign_rule": "can only warm",
+   "tree_calibrated": false,
+   "used": false
+  },
+  {
+   "feature": "built_frac_r300",
+   "label": "built-up within 300 m",
+   "c_per_sd": 0.0,
+   "c_per_unit": 0.0,
+   "sign_rule": "can only warm",
+   "tree_calibrated": false,
+   "used": false
+  },
+  {
+   "feature": "built_frac_r600",
+   "label": "built-up within 600 m",
+   "c_per_sd": 0.0,
+   "c_per_unit": 0.0,
+   "sign_rule": "can only warm",
+   "tree_calibrated": false,
+   "used": false
+  },
+  {
+   "feature": "water_frac_r300",
+   "label": "water within 300 m",
+   "c_per_sd": -0.0,
+   "c_per_unit": -0.0,
+   "sign_rule": "can only cool",
+   "tree_calibrated": false,
+   "used": false
+  },
+  {
+   "feature": "water_frac_r600",
+   "label": "water within 600 m",
+   "c_per_sd": -0.0,
+   "c_per_unit": -0.0,
+   "sign_rule": "can only cool",
+   "tree_calibrated": false,
+   "used": false
+  }
+ ]
+}
