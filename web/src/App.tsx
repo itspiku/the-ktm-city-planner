@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import * as turf from "@turf/turf";
 import type { FeatureCollection } from "geojson";
 import CityMap, { ClickInfo, GeoData, LayerKey } from "./map/CityMap";
+import type { Theme } from "./map/theme";
 import { AREA, DATA_URL, JSON_URL } from "./config";
 import { Engine, LngLat, PARK_TARGET, POND_TARGET, TEMPLATES } from "./engine/engine";
 import { loadGrid, toCell } from "./engine/grid";
@@ -63,6 +64,9 @@ export default function App() {
     heat: true, buildings: true, roads: true, green: false, water: true, poi: false, heritage: true,
     terrain: true,
   });
+  // Dark "heat mode" by default: the heat colours read strongest on a dark map.
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem("ktm-theme") as Theme) || "dark");
+  useEffect(() => localStorage.setItem("ktm-theme", theme), [theme]);
   const [tool, setTool] = useState<Tool>("inspect");
   const [draft, setDraft] = useState<LngLat[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
@@ -292,7 +296,7 @@ export default function App() {
 
   // ------------------------------------------------------------------ render
   return (
-    <div className="app">
+    <div className={`app theme-${theme}`}>
       {data && (
         <CityMap
           data={data}
@@ -308,6 +312,7 @@ export default function App() {
           selectedCell={selected}
           flyTo={flyTo}
           colorRange={colorRange}
+          theme={theme}
           onClick={onMapClick}
           onDoubleClick={finishDraw}
         />
@@ -316,8 +321,16 @@ export default function App() {
       {/* Top bar: title, view switch and legend in one slim strip. */}
       <header className="topbar">
         <div className="brand" title={`${AREA.name} · summer heat`}>
-          <strong>The Ktm City Planner</strong>
+          <strong><span className="flame">🔥</span>The Ktm City Planner</strong>
         </div>
+        <button
+          className="theme-btn"
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          title={theme === "dark" ? "Switch to light map" : "Switch to dark heat mode"}
+          aria-label="Toggle dark heat mode"
+        >
+          {theme === "dark" ? "☀" : "🌙"}
+        </button>
         <div className="segmented compact">
           <button className={view === "temp" ? "active" : ""} onClick={() => setView("temp")}>Temperature</button>
           <button className={view === "change" ? "active" : ""} onClick={() => setView("change")}>Change</button>

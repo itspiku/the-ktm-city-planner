@@ -6,6 +6,7 @@ import { AREA, BASEMAP_STYLE } from "../config";
 import type { Engine, LngLat } from "../engine/engine";
 import { cellPolygon } from "../engine/grid";
 import { changeColor, heatColor, priorityColor } from "./colors";
+import { applyBasemapTheme, applyOverlayTheme, buildingRamp, captureBasemap, PALETTES, Theme } from "./theme";
 
 export type LayerKey = "heat" | "buildings" | "roads" | "green" | "water" | "poi" | "heritage" | "terrain";
 
@@ -45,6 +46,7 @@ type Props = {
   selectedCell: number | null;
   flyTo: LngLat | null;
   colorRange: [number, number];
+  theme: Theme;
   onClick: (info: ClickInfo) => void;
   onDoubleClick: () => void;
 };
@@ -59,6 +61,7 @@ export default function CityMap(props: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MLMap | null>(null);
   const [ready, setReady] = useState(false);
+  const basemapIds = useRef<string[]>([]);
   const cb = useRef(props);
   cb.current = props;
 
@@ -88,6 +91,9 @@ export default function CityMap(props: Props) {
           map.setLayoutProperty(layer.id, "visibility", "none");
         }
       }
+      basemapIds.current = (map.getStyle().layers ?? []).map((l) => l.id);
+      captureBasemap(map, basemapIds.current);
+
       // Elevation: one source drives the 3D terrain, a second the hill shading (MapLibre advises
       // separate sources for the two).
       for (const id of ["terrain-dem", "hillshade-dem"]) {
@@ -237,6 +243,13 @@ export default function CityMap(props: Props) {
     map.setTerrain(props.visible.terrain ? { source: "terrain-dem", exaggeration: TERRAIN_EXAGGERATION } : null);
   }, [map, props.visible.terrain]);
 
+  // ------------------------------------------------------- theme: basemap, sky, sun
+  useEffect(() => {
+    if (!alive(map)) return;
+    applyBasemapTheme(map, basemapIds.current, props.theme);
+    applyOverlayTheme(map, props.theme);
+  }, [map, props.theme]);
+
   useEffect(() => {
     if (alive(map) && props.flyTo) map.flyTo({ center: props.flyTo, zoom: 17.2, pitch: 60, speed: 1.2 });
   }, [map, props.flyTo]);
@@ -315,7 +328,7 @@ export default function CityMap(props: Props) {
       ["==", val, -999], 0,
       change ? ["<", ["abs", val], 0.02] : false, 0.12,
       prio ? ["<=", val, 0.001] : false, 0.05,
-      prio ? 0.8 : 0.62,
+      prio ? 0.8 : PALETTES[props.theme].heatOpacity,
     ] as maplibregl.ExpressionSpecification);
     map.setLayoutProperty("heat-fill", "visibility", props.visible.heat ? "visible" : "none");
 
@@ -333,8 +346,8 @@ export default function CityMap(props: Props) {
         "#d9c3a0",
       ] as maplibregl.ExpressionSpecification;
     }
-    map.setPaintProperty("buildings-3d", "fill-extrusion-color", buildingColor([...e.coolRoofs], heatTint));
-  }, [map, props.engine, props.version, props.view, props.colorRange, props.visible.heat, props.priority, cellIdx]);
+    map.setPaintProperty("buildings-3d", "fill-extrusion-color", buildingColor([...e.coolRoofs], heatTint, props.theme));
+  }, [map, props.engine, props.version, props.view, props.colorRange, props.visible.heat, props.priority, props.theme, cellIdx]);
 
   // Outline the cells a tree-planting plan uses.
   useEffect(() => {
@@ -382,11 +395,12 @@ function changeStops(): (number | string)[] {
   return out;
 }
 
-function buildingColor(coolRoofIds: string[], heatTint: maplibregl.ExpressionSpecification | null = null): maplibregl.ExpressionSpecification {
-  const ramp: maplibregl.ExpressionSpecification = heatTint ?? [
-    "interpolate", ["linear"], ["get", "height_m"],
-    3, "#e8dcc8", 9, "#d9c3a0", 18, "#b9976b", 30, "#8c6a43",
-  ];
+function buildingColor(
+  coolRoofIds: string[],
+  heatTint: maplibregl.ExpressionSpecification | null = null,
+  theme: Theme = "light",
+): maplibregl.ExpressionSpecification {
+  const ramp = (heatTint ?? buildingRamp(theme)) as maplibregl.ExpressionSpecification;
   if (!coolRoofIds.length) return ramp;
   return ["case", ["in", ["get", "osm_id"], ["literal", coolRoofIds]], "#ffffff", ramp];
 }
