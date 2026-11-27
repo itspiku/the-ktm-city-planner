@@ -88,11 +88,19 @@ function offsetsFor(radiusCells: number): [number, number][] {
   return o;
 }
 
+/** How heat is turned into a weight: "ramp" (app default) or degrees above the 75th percentile. */
+export type HeatWeight = "ramp" | "p75";
+
+export type ScoreOptions = {
+  heat?: HeatWeight;
+};
+
 /**
- * Value of 1 deg C of cooling in each cell: heat weight x (0.15 + exposure), where the heat weight is
- * 0 at the 20th percentile of the unedited map, 1 at the 95th, capped at 1.5.
+ * Value of 1 deg C of cooling in each cell: heat weight x (0.15 + exposure).
+ *   ramp: 0 at the 20th percentile of the unedited map, 1 at the 95th, capped at 1.5
+ *   p75:  max(T - 75th percentile, 0) in deg C
  */
-export function cellWeights(engine: Engine, focus: Focus) {
+export function cellWeights(engine: Engine, focus: Focus, opts: ScoreOptions = {}) {
   const { L, n, g } = engine;
   const vulnRaw = new Float32Array(n);
   for (let i = 0; i < n; i++) vulnRaw[i] = safe(L.n_vulnerable?.[i]);
@@ -113,16 +121,21 @@ export function cellWeights(engine: Engine, focus: Focus) {
 
   // Weight of cooling at each cell: hotter + more exposed = more valuable.
   const base = engine.displayBase;
-  const p20 = percentile(base, 20), p95 = percentile(base, 95);
   const w = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const h = Math.min(1.5, Math.max(0, (safe(base[i]) - p20) / Math.max(p95 - p20, 1e-6)));
-    w[i] = h * (0.15 + exposure[i]);
+  if (opts.heat === "p75") {
+    const p75 = percentile(base, 75);
+    for (let i = 0; i < n; i++) w[i] = Math.max(0, safe(base[i]) - p75) * (0.15 + exposure[i]);
+  } else {
+    const p20 = percentile(base, 20), p95 = percentile(base, 95);
+    for (let i = 0; i < n; i++) {
+      const h = Math.min(1.5, Math.max(0, (safe(base[i]) - p20) / Math.max(p95 - p20, 1e-6)));
+      w[i] = h * (0.15 + exposure[i]);
+    }
   }
   return { w, exposure, vulnerableNear };
 }
 
-export function computeScores(engine: Engine, focus: Focus): Scores {
+export function computeScores(engine: Engine, focus: Focus, opts: ScoreOptions = {}): Scores {
   const { L, n, g } = engine;
   const m = engine.model!;
   const cellA = g.cellM * g.cellM;
@@ -141,7 +154,7 @@ export function computeScores(engine: Engine, focus: Focus): Scores {
   }
 
   // --- value of cooling in each cell (heat x exposure)
-  const { w, exposure, vulnerableNear } = cellWeights(engine, focus);
+  const { w, exposure, vulnerableNear } = cellWeights(engine, focus, opts);
 
   // --- how one tree's canopy spreads into the neighbourhood features (in-grid disk means)
   const ones = new Float32Array(n).fill(1);
