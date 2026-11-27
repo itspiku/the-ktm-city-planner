@@ -17,6 +17,8 @@ Everything needed to reproduce the numbers in the paper:
 | E3 | Cooling from ~12 street trees, a pocket park or cool roofs at 150 sampled eligible sites each | [`web/experiments/run.ts`](../web/experiments/run.ts) | `results/e3_interventions.json`, `results/e3_samples.csv` |
 | E4 | Five planting strategies with the same budget (100–5,000 trees) | same | `results/e4_strategies.json`, `results/e4_strategies.csv` |
 | E5 | How much the recommended sites change with the tree effect, focus, heat weighting and heat map | same | `results/e5_stability.json` |
+| E6 | Does the strategy ranking hold when plans are made with other heat maps? | same | `results/e6_heatmap_strategies.json` |
+| M | What drives heat (ablation, permutation importance), ridge penalty, random vs spatial folds, reverse time test | [`pipeline/10_model_experiments.py`](../pipeline/10_model_experiments.py) | `results/m_*.json` |
 
 E3–E5 run on **the app's own engine** (`web/src/engine`), so the paper and the app give the same numbers.
 
@@ -28,10 +30,11 @@ You need the Python environment from the main README, and Node.js. E2b also need
 .\.venv\Scripts\python pipeline\07_train_models.py
 .\.venv\Scripts\python pipeline\08_validate.py
 .\.venv\Scripts\python pipeline\09_season_check.py
+.\.venv\Scripts\python pipeline\10_model_experiments.py all
 cd web; npm run experiments
 ```
 
-E2 takes about 1 minute, E2b a few minutes (it downloads from Earth Engine), and E3–E5 about 5–6 minutes. Random choices use fixed seeds, so the results repeat exactly.
+E2 and the model experiments take about 1 minute each, E2b a few minutes (it downloads from Earth Engine), and E3–E6 about 6–7 minutes. Random choices use fixed seeds, so the results repeat exactly.
 
 ## Strategies compared in E4
 
