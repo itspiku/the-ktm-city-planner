@@ -75,11 +75,12 @@ export default function CityMap(props: Props) {
     const map = new maplibregl.Map({
       container: container.current,
       style: BASEMAP_STYLE,
-      center: AREA.center,
-      zoom: 15.2,
-      pitch: 55,
-      bearing: -15,
-      maxPitch: 75,
+      // Opening shot: looking west over the hot core (Tundikhel, New Road) to cool Swoyambhu hill and the valley rim.
+      center: [85.3075, 27.7068],
+      zoom: 14.95,
+      pitch: 68,
+      bearing: -70,
+      maxPitch: 80,
       maxBounds: [[west - 0.03, south - 0.03], [east + 0.03, north + 0.03]],
       attributionControl: { compact: true },
     });
