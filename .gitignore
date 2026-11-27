@@ -24,3 +24,6 @@ web/dist/
 Thumbs.db
 .vscode/
 *.tsbuildinfo
+
+# Vite cache
+web/.vite/
