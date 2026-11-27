@@ -1,0 +1,361 @@
+{
+ "features": [
+  "tree_frac",
+  "green_low_frac",
+  "water_frac",
+  "built_frac",
+  "bare_frac",
+  "bldg_cover",
+  "bldg_height_mean",
+  "road_frac",
+  "albedo",
+  "elev",
+  "slope_deg",
+  "northness",
+  "log_dist_water",
+  "tree_frac_r100",
+  "tree_frac_r300",
+  "tree_frac_r600",
+  "green_low_frac_r100",
+  "green_low_frac_r300",
+  "green_low_frac_r600",
+  "built_frac_r100",
+  "built_frac_r300",
+  "built_frac_r600",
+  "water_frac_r100",
+  "water_frac_r300",
+  "water_frac_r600"
+ ],
+ "n_cells": 15276,
+ "block_cv": {
+  "signed_linear": {
+   "600m_blocks": {
+    "r2": 0.299,
+    "rmse_c": 1.151,
+    "mae_c": 0.921,
+    "bias_c": -0.001,
+    "n": 15276
+   },
+   "1200m_blocks": {
+    "r2": 0.304,
+    "rmse_c": 1.147,
+    "mae_c": 0.92,
+    "bias_c": 0.032,
+    "n": 15276
+   },
+   "90m_cells_600m_blocks": {
+    "r2": 0.317,
+    "rmse_c": 1.094,
+    "mae_c": 0.873,
+    "bias_c": -0.002,
+    "n": 1672
+   }
+  },
+  "unconstrained_linear": {
+   "600m_blocks": {
+    "r2": 0.268,
+    "rmse_c": 1.176,
+    "mae_c": 0.948,
+    "bias_c": -0.001,
+    "n": 15276
+   },
+   "1200m_blocks": {
+    "r2": 0.242,
+    "rmse_c": 1.197,
+    "mae_c": 0.954,
+    "bias_c": 0.042,
+    "n": 15276
+   },
+   "90m_cells_600m_blocks": {
+    "r2": 0.309,
+    "rmse_c": 1.1,
+    "mae_c": 0.882,
+    "bias_c": -0.02,
+    "n": 1672
+   }
+  },
+  "gbm_depth3": {
+   "600m_blocks": {
+    "r2": 0.351,
+    "rmse_c": 1.107,
+    "mae_c": 0.883,
+    "bias_c": -0.01,
+    "n": 15276
+   },
+   "1200m_blocks": {
+    "r2": 0.295,
+    "rmse_c": 1.154,
+    "mae_c": 0.924,
+    "bias_c": 0.026,
+    "n": 15276
+   },
+   "90m_cells_600m_blocks": {
+    "r2": 0.303,
+    "rmse_c": 1.105,
+    "mae_c": 0.873,
+    "bias_c": 0.026,
+    "n": 1672
+   }
+  }
+ },
+ "block_holdout": {
+  "design": "20 random draws, 20% of 42 blocks of 600 m held out each time",
+  "signed_linear": {
+   "r2": {
+    "mean": 0.213,
+    "sd": 0.262
+   },
+   "rmse_c": {
+    "mean": 1.136,
+    "sd": 0.08
+   },
+   "mae_c": {
+    "mean": 0.912,
+    "sd": 0.077
+   },
+   "bias_c": {
+    "mean": 0.107,
+    "sd": 0.252
+   }
+  },
+  "unconstrained_linear": {
+   "r2": {
+    "mean": 0.123,
+    "sd": 0.377
+   },
+   "rmse_c": {
+    "mean": 1.184,
+    "sd": 0.109
+   },
+   "mae_c": {
+    "mean": 0.949,
+    "sd": 0.098
+   },
+   "bias_c": {
+    "mean": 0.122,
+    "sd": 0.289
+   }
+  },
+  "gbm_depth3": {
+   "r2": {
+    "mean": 0.263,
+    "sd": 0.212
+   },
+   "rmse_c": {
+    "mean": 1.107,
+    "sd": 0.084
+   },
+   "mae_c": {
+    "mean": 0.878,
+    "sd": 0.067
+   },
+   "bias_c": {
+    "mean": 0.037,
+    "sd": 0.198
+   }
+  }
+ },
+ "temporal_transfer": {
+  "note": "features are present-day for both periods; LST as anomaly from each period's mean",
+  "period_means_c": {
+   "2014_17": 30.34,
+   "2022_25": 34.52
+  },
+  "persistence_early_map_as_prediction_of_late": {
+   "r2": 0.555,
+   "rmse_c": 0.924,
+   "mae_c": 0.713,
+   "bias_c": 0.0,
+   "n": 15276
+  },
+  "signed_linear": {
+   "time_only_all_cells": {
+    "r2": 0.399,
+    "rmse_c": 1.073,
+    "mae_c": 0.842,
+    "bias_c": 0.0,
+    "n": 15276
+   },
+   "space_and_time_600m_blocks": {
+    "r2": 0.345,
+    "rmse_c": 1.121,
+    "mae_c": 0.875,
+    "bias_c": 0.01,
+    "n": 15276
+   }
+  },
+  "unconstrained_linear": {
+   "time_only_all_cells": {
+    "r2": 0.373,
+    "rmse_c": 1.097,
+    "mae_c": 0.855,
+    "bias_c": 0.0,
+    "n": 15276
+   },
+   "space_and_time_600m_blocks": {
+    "r2": 0.235,
+    "rmse_c": 1.212,
+    "mae_c": 0.932,
+    "bias_c": 0.002,
+    "n": 15276
+   }
+  },
+  "gbm_depth3": {
+   "time_only_all_cells": {
+    "r2": 0.488,
+    "rmse_c": 0.991,
+    "mae_c": 0.778,
+    "bias_c": 0.004,
+    "n": 15276
+   },
+   "space_and_time_600m_blocks": {
+    "r2": 0.398,
+    "rmse_c": 1.075,
+    "mae_c": 0.832,
+    "bias_c": 0.026,
+    "n": 15276
+   }
+  }
+ },
+ "residual_morans_i": {
+  "neighbours": "the four cells exactly `lag` steps away (N, S, E, W); 199 permutations",
+  "lst_itself": [
+   {
+    "lag_m": 30,
+    "moran_i": 0.963,
+    "p_value": 0.005
+   },
+   {
+    "lag_m": 90,
+    "moran_i": 0.82
+   },
+   {
+    "lag_m": 300,
+    "moran_i": 0.419
+   },
+   {
+    "lag_m": 600,
+    "moran_i": 0.234
+   }
+  ],
+  "residuals_out_of_fold_600m": [
+   {
+    "lag_m": 30,
+    "moran_i": 0.939,
+    "p_value": 0.005
+   },
+   {
+    "lag_m": 90,
+    "moran_i": 0.762,
+    "p_value": 0.005
+   },
+   {
+    "lag_m": 300,
+    "moran_i": 0.317,
+    "p_value": 0.005
+   },
+   {
+    "lag_m": 600,
+    "moran_i": 0.135,
+    "p_value": 0.005
+   }
+  ],
+  "residuals_in_sample": [
+   {
+    "lag_m": 30,
+    "moran_i": 0.936
+   },
+   {
+    "lag_m": 90,
+    "moran_i": 0.747
+   },
+   {
+    "lag_m": 300,
+    "moran_i": 0.288
+   },
+   {
+    "lag_m": 600,
+    "moran_i": 0.124
+   }
+  ]
+ },
+ "calibration_cost_in_sample": {
+  "model": {
+   "factor": 1.0,
+   "r2": 0.372,
+   "rmse_c": 1.089,
+   "mae_c": 0.871,
+   "bias_c": -0.0,
+   "n": 15276
+  },
+  "consensus": {
+   "factor": 2.103,
+   "r2": 0.21,
+   "rmse_c": 1.222,
+   "mae_c": 0.974,
+   "bias_c": 0.0,
+   "n": 15276
+  },
+  "observed": {
+   "factor": 6.206,
+   "r2": -3.233,
+   "rmse_c": 2.828,
+   "mae_c": 1.897,
+   "bias_c": 0.0,
+   "n": 15276
+  }
+ },
+ "calibration_with_refit": {
+  "model": {
+   "factor": 1.0,
+   "in_sample": {
+    "r2": 0.372,
+    "rmse_c": 1.089,
+    "mae_c": 0.871,
+    "bias_c": 0.0,
+    "n": 15276
+   },
+   "block_cv_600m": {
+    "r2": 0.299,
+    "rmse_c": 1.151,
+    "mae_c": 0.921,
+    "bias_c": -0.001,
+    "n": 15276
+   }
+  },
+  "consensus": {
+   "factor": 2.103,
+   "in_sample": {
+    "r2": 0.306,
+    "rmse_c": 1.145,
+    "mae_c": 0.915,
+    "bias_c": -0.0,
+    "n": 15276
+   },
+   "block_cv_600m": {
+    "r2": 0.207,
+    "rmse_c": 1.224,
+    "mae_c": 0.976,
+    "bias_c": 0.026,
+    "n": 15276
+   }
+  },
+  "observed": {
+   "factor": 6.206,
+   "in_sample": {
+    "r2": -1.848,
+    "rmse_c": 2.32,
+    "mae_c": 1.749,
+    "bias_c": 0.0,
+    "n": 15276
+   },
+   "block_cv_600m": {
+    "r2": -2.357,
+    "rmse_c": 2.518,
+    "mae_c": 1.841,
+    "bias_c": 0.063,
+    "n": 15276
+   }
+  }
+ }
+}
