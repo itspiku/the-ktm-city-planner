@@ -2,6 +2,7 @@
 
 Checks
   crs_alignment  every raster is in EPSG:32645 and covers the grid; the grid matches the LST raster exactly
+  missing_values share of empty cells per grid layer; required layers must have none
 
 Run:  .venv/Scripts/python pipeline/11_data_checks.py
 Out:  research/results/data_quality.json (non-zero exit if a check fails)
@@ -42,6 +43,16 @@ def crs_alignment(cfg, grid) -> dict:
         ok &= item["ok"]
         out[path.name] = item
     return {"ok": ok, "expected_crs": want, "rasters": out}
+
+
+@check
+def missing_values(cfg, grid) -> dict:
+    """Share of grid cells with no value per layer. Model features and the LST target must be complete."""
+    layers = grid["layers"]
+    must = {"lst", "tree_frac", "built_frac", "water_frac", "elev", "bldg_cover", "pop"}
+    out = {k: round(sum(v is None for v in arr) / len(arr), 4) for k, arr in sorted(layers.items())}
+    bad = {k: s for k, s in out.items() if k in must and s > 0}
+    return {"ok": not bad, "missing_share": out, "required_layers_with_gaps": bad}
 
 
 def main() -> None:
