@@ -208,6 +208,33 @@ html, body, #root { margin: 0; height: 100%; background: #0b0f14; }
 }
 .card h3 { font-size: 14px; margin: 0 0 6px; }
 
+/* ---------- landmark pins (floating labels with live temperatures) ---------- */
+.lm { display: flex; flex-direction: column; align-items: center; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35)); }
+.lm-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 6px;
+  border-radius: 999px;
+  background: var(--panel-solid);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: transform 0.15s;
+}
+.lm:hover .lm-pill { transform: translateY(-2px) scale(1.05); }
+.lm-dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+.lm-name { font-weight: 600; }
+.lm-temp { font-variant-numeric: tabular-nums; font-weight: 700; }
+.lm-delta { font-size: 10px; font-weight: 700; color: var(--cool); }
+.lm-delta.up { color: var(--hot); }
+.lm-delta:empty { display: none; }
+.lm-stem { width: 2px; height: 22px; background: linear-gradient(var(--fg), transparent); opacity: 0.7; }
+.lm-base { width: 8px; height: 8px; margin-top: -3px; border-radius: 50%; background: var(--fg); opacity: 0.8; }
+.lm.minor .lm-pill { font-size: 11px; padding: 2px 7px 2px 5px; }
+.lm.minor .lm-stem { height: 14px; }
+
 /* ---------- map controls follow the theme ---------- */
 .theme-dark .maplibregl-ctrl-group { background: var(--panel-solid); box-shadow: var(--shadow); }
 .theme-dark .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
@@ -322,4 +349,5 @@ input[type="checkbox"] { accent-color: var(--accent); }
   .sheet:not(.open) { left: auto; }
   .hintbar { bottom: 64px; left: 56px; right: 8px; transform: none; max-width: none; }
   .popover { left: 56px; right: 8px; width: auto; }
+  .lm-pill { font-size: 10px; }
 }
