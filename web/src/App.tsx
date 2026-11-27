@@ -396,7 +396,7 @@ export default function App() {
               <h3>{AREA.name}</h3>
               {engine && <Honesty engine={engine} open />}
               <p className="muted small">
-                Map data © OpenStreetMap contributors · Landsat (USGS/NASA) · Sentinel-2 (ESA) · ESA WorldCover · Meta canopy height · WorldPop
+                Map data © OpenStreetMap contributors · Landsat (USGS/NASA) · Sentinel-2 (ESA) · ESA WorldCover · Meta canopy height · Google Dynamic World · Google Open Buildings 2.5D · SRTM (NASA) · WorldPop
               </p>
             </>
           )}
