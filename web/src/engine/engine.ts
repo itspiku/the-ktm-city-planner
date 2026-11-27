@@ -27,7 +27,7 @@ type BuildingRec = { id: string; feature: Feature<Polygon | MultiPolygon>; area:
 
 export type Shape = { kind: "park" | "pond" | "build"; polygon: LngLat[]; height?: number; label?: string; template?: string };
 
-type Snapshot = {
+export type Snapshot = {
   layers: Record<string, Float32Array>;
   trees: LngLat[];
   coolRoofs: string[];
@@ -289,6 +289,19 @@ export class Engine {
   undo() {
     const s = this.history.pop();
     if (s) this.apply(s);
+  }
+
+  /** Full copy of the editable state, not limited like the undo history (used by batch experiments). */
+  checkpoint(): Snapshot {
+    return this.capture();
+  }
+
+  /** Return to a checkpoint (it stays reusable) and clear the undo history. */
+  restore(s: Snapshot) {
+    const layers: Record<string, Float32Array> = {};
+    for (const k of this.mutable) layers[k] = s.layers[k].slice();
+    this.history = [];
+    this.apply({ layers, trees: [...s.trees], coolRoofs: [...s.coolRoofs], removed: [...s.removed], shapes: [...s.shapes] });
   }
 
   reset() {
