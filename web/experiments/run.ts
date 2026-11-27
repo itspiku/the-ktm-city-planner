@@ -1,5 +1,5 @@
 /**
- * Research experiments E3-E5, run on the app's own engine so the paper's numbers match the app.
+ * Research experiments E3-E6, run on the app's own engine so the paper's numbers match the app.
  *
  *   E3  Intervention simulation: cooling from ~12 street trees, a pocket park or cool roofs at sampled
  *       eligible sites, under each tree-effect option.
@@ -8,11 +8,12 @@
  *   E5  Stability: how much the recommended sites change with the tree effect, the planning focus, the heat
  *       weighting and the heat map itself (Jaccard overlap of cells and of 150/300 m blocks, Spearman rank
  *       correlation), and whether the ranking of strategies holds.
+ *   E6  Whether the ranking of strategies still holds when plans are made with alternative heat maps.
  *
  * All cooling numbers are MODELLED changes in summer surface temperature (Landsat LST), not measurements.
  *
  * Run (from web/):  npm run experiments
- * Out:              research/results/e3_*, e4_*, e5_*, maps/*.csv
+ * Out:              research/results/e3_*, e4_*, e5_*, e6_*, maps/*.csv
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
@@ -242,9 +243,10 @@ function runStrategy(s: Strategy, budget: number, set: Setting, seed = 1, chunk?
   const sc = computeScores(engine, set.focus, opts);
   const feasible = [...Array(n).keys()].filter((i) => sc.capacity[i] > 0);
   const w = cellWeights(engine, set.focus, opts).w;
+  const T = set.heatMap ? ALT[set.heatMap] : T0; // "hottest" according to the heat map in use
   let iterations = 1;
   if (s === "random") plant(fill(shuffle(feasible, seed), sc.capacity, budget));
-  else if (s === "temperature_first") plant(fill(feasible.slice().sort((a, b) => T0[b] - T0[a]), sc.capacity, budget));
+  else if (s === "temperature_first") plant(fill(feasible.slice().sort((a, b) => T[b] - T[a]), sc.capacity, budget));
   else if (s === "heat_x_exposure") plant(fill(feasible.slice().sort((a, b) => w[b] - w[a]), sc.capacity, budget));
   else if (s === "model_static") plant(makePlan(engine, sc, budget).alloc);
   else {
@@ -505,6 +507,34 @@ writeJson("e5_stability.json", {
   heat_weight_cross_evaluation_1000_trees: heatCross,
   strategy_ranking_by_tree_effect_1000_trees: byTree,
 });
+
+// ===================================================== E6 strategy ranking under alternative heat maps
+// Plans are made with each heat map and scored both on the main map's objective and on that map's own.
+log("E6: strategy ranking under alternative heat maps");
+const e6: Record<string, unknown>[] = [];
+for (const map of ["main", ...Object.keys(ALT)]) {
+  const set: Setting = map === "main" ? DEFAULT : { ...DEFAULT, heatMap: map };
+  const wOwn = map === "main" ? W.balanced_ramp : cellWeights(engine, "balanced", { temp: ALT[map] }).w;
+  const score = (s: Strategy, seed = 1) => {
+    runStrategy(s, 1000, set, seed);
+    const d = cooling();
+    return { main: weighted(W.balanced_ramp, d), own: weighted(wOwn, d) };
+  };
+  const rand = [1, 2, 3].map((seed) => score("random", seed));
+  const res = { temperature_first: score("temperature_first"), heat_x_exposure: score("heat_x_exposure"), model_static: score("model_static") };
+  for (const obj of ["own", "main"] as const) {
+    const ref = res.temperature_first[obj];
+    e6.push({
+      heat_map: map, scored_on: obj === "own" ? "same heat map" : "main heat map",
+      random_vs_temperature_first: round(mean(rand.map((r) => r[obj])) / ref, 3),
+      heat_x_exposure_vs_temperature_first: round(res.heat_x_exposure[obj] / ref, 3),
+      model_static_vs_temperature_first: round(res.model_static[obj] / ref, 3),
+    });
+  }
+}
+engine.restore(CP);
+console.table(e6);
+writeJson("e6_heatmap_strategies.json", { budget: 1000, setting: DEFAULT, rows: e6 });
 
 // Figure-ready priority map for the default setting.
 useTreeEffect(DEFAULT.tree);
