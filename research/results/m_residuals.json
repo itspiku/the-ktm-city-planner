@@ -1,0 +1,62 @@
+{
+ "by_dominant_cover": {
+  "bare": {
+   "cells": 104,
+   "bias_c": 0.125,
+   "mae_c": 0.781
+  },
+  "built": {
+   "cells": 13414,
+   "bias_c": -0.005,
+   "mae_c": 0.92
+  },
+  "grass": {
+   "cells": 934,
+   "bias_c": -0.064,
+   "mae_c": 1.06
+  },
+  "tree": {
+   "cells": 662,
+   "bias_c": 0.145,
+   "mae_c": 0.796
+  },
+  "water": {
+   "cells": 162,
+   "bias_c": -0.015,
+   "mae_c": 0.87
+  }
+ },
+ "by_observed_temperature": {
+  "26.9-32.2 C": {
+   "cells": 1531,
+   "bias_c": 1.414,
+   "mae_c": 1.545
+  },
+  "32.2-33.1 C": {
+   "cells": 2304,
+   "bias_c": 1.142,
+   "mae_c": 1.206
+  },
+  "33.1-34.0 C": {
+   "cells": 3833,
+   "bias_c": 0.404,
+   "mae_c": 0.565
+  },
+  "34.0-34.8 C": {
+   "cells": 3825,
+   "bias_c": -0.301,
+   "mae_c": 0.419
+  },
+  "34.8-35.5 C": {
+   "cells": 2298,
+   "bias_c": -1.01,
+   "mae_c": 1.01
+  },
+  "35.5-38.1 C": {
+   "cells": 1532,
+   "bias_c": -1.883,
+   "mae_c": 1.883
+  }
+ },
+ "map": "maps/residuals.csv"
+}
