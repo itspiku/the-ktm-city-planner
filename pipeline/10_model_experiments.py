@@ -2,6 +2,7 @@
 
 Each experiment is a subcommand and writes research/results/m_<name>.json:
   ablation    drop one group of features at a time (and fit each group alone); change in block-CV accuracy
+  importance  permutation importance of each feature group on held-out blocks (how much worse when scrambled)
 
 All accuracy numbers use 5-fold spatial block cross-validation with 600 m blocks unless stated otherwise.
 
@@ -88,6 +89,37 @@ def ablation(D) -> dict:
                                    "delta_mae_c": round(m_drop["mae_c"] - full["mae_c"], 3)}
         out["group_alone"][name] = m_only
         print(f"  {name:<36} drop: dR2 {out['drop_group'][name]['delta_r2']:+.3f}   alone: R2 {m_only['r2']:.3f}")
+    return out
+
+
+@experiment
+def importance(D, repeats: int = 5) -> dict:
+    """Fit on 4/5 of the 600 m blocks, scramble one feature group (rows together) in the held-out fifth,
+    and measure how much the error grows. Averaged over folds and `repeats` shuffles."""
+    rng = np.random.default_rng(11)
+    folds = tm.block_folds(D.rows, D.cols, D.idx, 20)
+    Xo, yo = D.X[D.ok], D.y[D.ok]
+    G = groups(D.feats)
+    base_err, perm_err = [], {k: [] for k in G}
+    for k in range(tm.FOLDS):
+        tr, te = folds != k, folds == k
+        model = tm.SignedLinear(D.signs).fit(Xo[tr], yo[tr])
+        Xt, yt = Xo[te], yo[te]
+        base_err.append(np.abs(model.predict(Xt) - yt).mean())
+        for name, fs in G.items():
+            cols = [j for j, f in enumerate(D.feats) if f in fs]
+            errs = []
+            for _ in range(repeats):
+                Xp = Xt.copy()
+                Xp[:, cols] = Xt[rng.permutation(len(Xt))][:, cols]
+                errs.append(np.abs(model.predict(Xp) - yt).mean())
+            perm_err[name].append(np.mean(errs))
+    base = float(np.mean(base_err))
+    out = {"mae_c_unscrambled": round(base, 3),
+           "mae_increase_c": {k: round(float(np.mean(v)) - base, 3)
+                              for k, v in sorted(perm_err.items(), key=lambda t: -np.mean(t[1]))}}
+    for k, v in out["mae_increase_c"].items():
+        print(f"  {k:<36} +{v:.3f} C")
     return out
 
 
