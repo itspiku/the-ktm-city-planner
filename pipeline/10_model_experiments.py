@@ -4,7 +4,8 @@ Each experiment is a subcommand and writes research/results/m_<name>.json:
   ablation    drop one group of features at a time (and fit each group alone); change in block-CV accuracy
   importance  permutation importance of each feature group on held-out blocks (how much worse when scrambled)
   ridge       strength of the ridge penalty in the constrained linear model; accuracy and the tree coefficients
-  cv_design   random (non-spatial) folds vs spatial blocks of 150 m to 1.8 km: how optimistic each design is
+  cv_design   random (non-spatial) folds vs spatial blocks of 150 m to 1.2 km: how optimistic each design is
+  reverse_time  fit on 2022-25 summer LST, predict 2014-17 (the opposite direction to E2's temporal test)
 
 All accuracy numbers use 5-fold spatial block cross-validation with 600 m blocks unless stated otherwise.
 
@@ -164,6 +165,29 @@ def cv_design(D) -> dict:
         for d, folds in designs.items():
             out[name][d] = e2.metrics(yo, e2.oof_predictions(make, Xo, yo, folds))
             print(f"  {name:<14} {d:<14} R2 {out[name][d]['r2']:.3f} MAE {out[name][d]['mae_c']:.3f}")
+    return out
+
+
+@experiment
+def reverse_time(D) -> dict:
+    """Same design as E2's temporal transfer, but from the late period back to the early one. Present-day
+    features fit the late period better, so if the early period is still predicted well the pattern is stable."""
+    early, late = tm.arr(D.layers, "lst_early", D.n), tm.arr(D.layers, "lst_late", D.n)
+    ok = np.isfinite(early) & np.isfinite(late)
+    ye, yl = (early - np.nanmean(early[ok]))[ok], (late - np.nanmean(late[ok]))[ok]
+    X = D.X[ok]
+    folds = tm.block_folds(D.rows, D.cols, np.flatnonzero(ok), 20)
+    out = {"late_map_as_prediction_of_early": e2.metrics(ye, yl)}
+    for name, make in {"signed_linear": lambda: tm.SignedLinear(D.signs),
+                       "gbm_depth3": lambda: tm.make_gbm(D.signs, depth=3)}.items():
+        p_blk = np.empty_like(ye)
+        for k in range(tm.FOLDS):
+            tr, te = folds != k, folds == k
+            p_blk[te] = make().fit(X[tr], yl[tr]).predict(X[te])
+        out[name] = {"time_only_all_cells": e2.metrics(ye, make().fit(X, yl).predict(X)),
+                     "space_and_time_600m_blocks": e2.metrics(ye, p_blk)}
+        print(f"  {name:<14} time only R2 {out[name]['time_only_all_cells']['r2']:.3f}  "
+              f"space+time R2 {out[name]['space_and_time_600m_blocks']['r2']:.3f}")
     return out
 
 
