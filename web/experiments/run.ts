@@ -6,7 +6,7 @@
  *   E4  Allocation strategies with the same tree budget (100 ... 5,000): random, temperature-first,
  *       heat x exposure ranking (no model), model-based static ranking (the app), model-based iterative.
  *   E5  Stability: how much the recommended sites change with the tree effect, the planning focus and the
- *       heat weighting (Jaccard overlap, Spearman rank correlation).
+ *       heat weighting (Jaccard overlap, Spearman rank correlation), and whether the ranking of strategies holds.
  *
  * All cooling numbers are MODELLED changes in summer surface temperature (Landsat LST), not measurements.
  *
@@ -432,11 +432,55 @@ const stability = variants.map((v) => ({
 }));
 console.table(stability.map((s) => ({ variant: s.variant, top10: s.jaccard_top10pct_vs_default, plan: s.jaccard_1000_tree_plan_vs_default, rho: s.spearman_benefit_vs_default })));
 
+// Focus cross-evaluation: a plan made for one focus, scored on every focus's objective (1,000 trees).
+const objKey: Record<Focus, keyof ReturnType<typeof evaluate>> = {
+  balanced: "objective_balanced", residents: "objective_residents", walkers: "objective_walkers", vulnerable: "objective_vulnerable",
+};
+const cross = FOCI.map((f) => {
+  const m = f === "balanced" ? info.default.metrics : info[`focus_${f}`].metrics;
+  return { plan_made_for: f, ...Object.fromEntries(FOCI.map((h) => [`scored_on_${h}`, m[objKey[h]]])) };
+});
+const heatCross = ["default", "heat_p75"].map((id) => ({
+  plan_made_with: id === "default" ? "ramp" : "p75",
+  scored_on_ramp: info[id].metrics.objective_balanced,
+  scored_on_p75: info[id].metrics.objective_balanced_p75,
+}));
+
+// Does the ranking of strategies hold under each tree effect? (1,000 trees)
+const byTree: Record<string, unknown>[] = [];
+for (const opt of TREE_OPTIONS) {
+  const set = { ...DEFAULT, tree: opt };
+  const rand = [1, 2, 3, 4, 5].map((s) => runStrategy("random", 1000, set, s));
+  const res: Record<string, ReturnType<typeof evaluate>> = {};
+  for (const s of ["temperature_first", "heat_x_exposure", "model_static"] as const) res[s] = runStrategy(s, 1000, set);
+  const ref = res.temperature_first.objective_balanced;
+  byTree.push({
+    tree_effect: opt,
+    random_mean: round(mean(rand.map((r) => r.objective_balanced)), 3),
+    temperature_first: ref,
+    heat_x_exposure: res.heat_x_exposure.objective_balanced,
+    model_static: res.model_static.objective_balanced,
+    model_static_vs_temperature_first: round(res.model_static.objective_balanced / ref, 3),
+    heat_x_exposure_vs_temperature_first: round(res.heat_x_exposure.objective_balanced / ref, 3),
+  });
+}
+engine.restore(CP);
+console.table(byTree);
 writeJson("e5_stability.json", {
   base_setting: DEFAULT,
   candidates_with_capacity: candidates.length,
   top10pct_size: topK,
   variants: stability,
+  focus_cross_evaluation_1000_trees: cross,
+  heat_weight_cross_evaluation_1000_trees: heatCross,
+  strategy_ranking_by_tree_effect_1000_trees: byTree,
 });
 
+// Figure-ready priority map for the default setting.
+useTreeEffect(DEFAULT.tree);
+const sc = computeScores(engine, DEFAULT.focus);
+writeCsv("maps/priority_default.csv", [...Array(n).keys()].map((i) => ({
+  cell: i, lon: round(cellCenter(g, i)[0], 6), lat: round(cellCenter(g, i)[1], 6), base_temp_C: round(T0[i], 2),
+  capacity: sc.capacity[i], exposure: round(sc.exposure[i], 4), benefit_per_tree: round(sc.benefit[i], 6), priority: round(sc.priority[i], 4),
+})));
 log("done");
