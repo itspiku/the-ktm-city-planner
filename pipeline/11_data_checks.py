@@ -4,6 +4,7 @@ Checks
   crs_alignment  every raster is in EPSG:32645 and covers the grid; the grid matches the LST raster exactly
   missing_values share of empty cells per grid layer; required layers must have none
   value_ranges   fractions within [0, 1], land-cover shares summing to <= 1, temperatures within 10-60 C
+  geometries     invalid, empty and duplicate shapes in the vector layers (< 1% invalid, none empty)
 
 Run:  .venv/Scripts/python pipeline/11_data_checks.py
 Out:  research/results/data_quality.json (non-zero exit if a check fails)
@@ -78,6 +79,26 @@ def value_ranges(cfg, grid) -> dict:
             bad = sum(v < 10 or v > 60 for v in vals)
             out[k] = {"min_c": round(min(vals), 2), "max_c": round(max(vals), 2), "outside_10_60_c": bad}
             ok &= bad == 0
+    return {"ok": bool(ok), **out}
+
+
+@check
+def geometries(cfg, grid) -> dict:
+    """Invalid, empty or duplicate shapes in the vector layers the app and grid use."""
+    import geopandas as gpd
+
+    out, ok = {}, True
+    for name in ("buildings", "roads", "green", "water", "poi", "heritage"):
+        path = PROCESSED_DIR / f"{name}.geojson"
+        if not path.exists():
+            continue
+        g = gpd.read_file(path)
+        invalid = int((~g.geometry.is_valid).sum())
+        empty = int(g.geometry.is_empty.sum())
+        dup = int(g.geometry.to_wkb().duplicated().sum())
+        out[name] = {"features": len(g), "invalid": invalid, "empty": empty, "duplicate_geometries": dup}
+        # Invalid polygons distort area shares; a few duplicates are tolerated but reported.
+        ok &= empty == 0 and (invalid / max(1, len(g))) < 0.01
     return {"ok": bool(ok), **out}
 
 
