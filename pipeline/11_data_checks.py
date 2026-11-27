@@ -3,6 +3,7 @@
 Checks
   crs_alignment  every raster is in EPSG:32645 and covers the grid; the grid matches the LST raster exactly
   missing_values share of empty cells per grid layer; required layers must have none
+  value_ranges   fractions within [0, 1], land-cover shares summing to <= 1, temperatures within 10-60 C
 
 Run:  .venv/Scripts/python pipeline/11_data_checks.py
 Out:  research/results/data_quality.json (non-zero exit if a check fails)
@@ -53,6 +54,31 @@ def missing_values(cfg, grid) -> dict:
     out = {k: round(sum(v is None for v in arr) / len(arr), 4) for k, arr in sorted(layers.items())}
     bad = {k: s for k, s in out.items() if k in must and s > 0}
     return {"ok": not bad, "missing_share": out, "required_layers_with_gaps": bad}
+
+
+@check
+def value_ranges(cfg, grid) -> dict:
+    """Fractions in [0, 1], land-cover shares that add up to at most 1, and plausible temperatures."""
+    L = grid["layers"]
+    out, ok = {}, True
+    fracs = [k for k in L if k.endswith("_frac") or "_frac_r" in k or k in ("bldg_cover", "canopy_share")]
+    for k in fracs:
+        vals = [v for v in L[k] if v is not None]
+        bad = sum(v < -1e-6 or v > 1 + 1e-6 for v in vals)
+        out[k] = {"min": round(min(vals), 4), "max": round(max(vals), 4), "out_of_range": bad}
+        ok &= bad == 0
+    base = ["tree_frac", "green_low_frac", "built_frac", "bare_frac", "water_frac"]
+    sums = [sum(L[b][i] or 0 for b in base) for i in range(len(L["lst"]))]
+    over = sum(s > 1.01 for s in sums)
+    out["land_cover_sum"] = {"max": round(max(sums), 4), "cells_over_1": over}
+    ok &= over == 0
+    for k in ("lst", "lst_early", "lst_late"):
+        vals = [v for v in L.get(k, []) if v is not None]
+        if vals:
+            bad = sum(v < 10 or v > 60 for v in vals)
+            out[k] = {"min_c": round(min(vals), 2), "max_c": round(max(vals), 2), "outside_10_60_c": bad}
+            ok &= bad == 0
+    return {"ok": bool(ok), **out}
 
 
 def main() -> None:
