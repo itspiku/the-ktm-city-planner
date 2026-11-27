@@ -1,0 +1,17 @@
+{
+  "area_name": "Central Kathmandu (Swoyambhu to Putalisadak)",
+  "bbox": {
+    "west": 85.285,
+    "south": 27.690,
+    "east": 85.325,
+    "north": 27.720
+  },
+  "center": [85.305, 27.705],
+  "grid_size_m": 30,
+  "crs_metric": "EPSG:32645",
+  "gee_project": "the-ktm-city-planner",
+  "season_months": [3, 6],
+  "years": [2019, 2025],
+  "default_floor_height_m": 3.0,
+  "default_floors": 3
+}
