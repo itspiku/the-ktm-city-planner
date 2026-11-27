@@ -35,6 +35,7 @@ const LAYER_LABELS: Record<LayerKey, string> = {
   poi: "Temples & water taps",
   heritage: "Heritage zones (approx.)",
   terrain: "3D terrain & hill shading",
+  landmarks: "Landmark temperatures",
 };
 
 const EMPTY: FeatureCollection = { type: "FeatureCollection", features: [] };
@@ -62,7 +63,7 @@ export default function App() {
   const [outcome, setOutcome] = useState<{ meanChange: number; strongest: number; cellsChanged: number } | null>(null);
   const [visible, setVisible] = useState<Record<LayerKey, boolean>>({
     heat: true, buildings: true, roads: true, green: false, water: true, poi: false, heritage: true,
-    terrain: true,
+    terrain: true, landmarks: true,
   });
   // Dark "heat mode" by default: the heat colours read strongest on a dark map.
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem("ktm-theme") as Theme) || "dark");
@@ -315,6 +316,12 @@ export default function App() {
           theme={theme}
           onClick={onMapClick}
           onDoubleClick={finishDraw}
+          onLandmark={(lngLat, cell) => {
+            setFlyTo([...lngLat] as LngLat);
+            setSelected(cell);
+            setBuilding(undefined);
+            setTab("spot");
+          }}
         />
       )}
 

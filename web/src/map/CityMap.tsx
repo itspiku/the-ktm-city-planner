@@ -6,11 +6,12 @@ import { AREA, BASEMAP_STYLE } from "../config";
 import type { Engine, LngLat } from "../engine/engine";
 import { cellPolygon } from "../engine/grid";
 import { changeColor, heatColor, priorityColor } from "./colors";
+import { LandmarkPins } from "./landmarks";
 import { applyBasemapTheme, applyOverlayTheme, buildingRamp, captureBasemap, PALETTES, Theme } from "./theme";
 
-export type LayerKey = "heat" | "buildings" | "roads" | "green" | "water" | "poi" | "heritage" | "terrain";
+export type LayerKey = "heat" | "buildings" | "roads" | "green" | "water" | "poi" | "heritage" | "terrain" | "landmarks";
 
-/** MapLibre layers behind each layer toggle (heat and terrain are handled separately). */
+/** MapLibre layers behind each layer toggle (heat, terrain and landmarks are handled separately). */
 export const LAYER_IDS: Partial<Record<LayerKey, string[]>> = {
   buildings: ["buildings-3d"],
   roads: ["roads-line"],
@@ -49,6 +50,7 @@ type Props = {
   theme: Theme;
   onClick: (info: ClickInfo) => void;
   onDoubleClick: () => void;
+  onLandmark?: (lngLat: LngLat, cell: number) => void;
 };
 
 const { west, south, east, north } = AREA.bbox;
@@ -62,6 +64,7 @@ export default function CityMap(props: Props) {
   const mapRef = useRef<MLMap | null>(null);
   const [ready, setReady] = useState(false);
   const basemapIds = useRef<string[]>([]);
+  const pinsRef = useRef<LandmarkPins | null>(null);
   const cb = useRef(props);
   cb.current = props;
 
@@ -249,6 +252,25 @@ export default function CityMap(props: Props) {
     applyBasemapTheme(map, basemapIds.current, props.theme);
     applyOverlayTheme(map, props.theme);
   }, [map, props.theme]);
+
+  // ------------------------------------------------------- landmark pins
+  useEffect(() => {
+    const e = props.engine;
+    if (!alive(map) || !e) return;
+    const pins = new LandmarkPins(map, e, (lngLat, cell) => cb.current.onLandmark?.(lngLat, cell));
+    pinsRef.current = pins;
+    return () => {
+      pins.destroy();
+      pinsRef.current = null;
+    };
+  }, [map, props.engine]);
+
+  useEffect(() => {
+    const pins = pinsRef.current;
+    if (!pins || !props.engine) return;
+    pins.update(props.engine, props.colorRange, props.theme);
+    pins.setVisible(props.visible.landmarks);
+  }, [map, props.engine, props.version, props.colorRange, props.visible.landmarks, props.theme]);
 
   useEffect(() => {
     if (alive(map) && props.flyTo) map.flyTo({ center: props.flyTo, zoom: 17.2, pitch: 60, speed: 1.2 });
