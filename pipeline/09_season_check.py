@@ -2,7 +2,7 @@
 
 The main LST target is the median of clear Landsat 8/9 pixels, March-June 2019-2025. The monsoon usually
 reaches Kathmandu in mid-June, so this script compares that composite with March-May only and with each
-month on its own.
+month on its own, then refits the heat model on March-May to see whether the conclusions change.
 
 Needs Earth Engine (same login as 03_gee_export.py). Does not touch the main data files.
 
@@ -22,6 +22,7 @@ from common import PROCESSED_DIR, RAW_DIR, ROOT, ensure_dirs, load_config
 gx = importlib.import_module("03_gee_export")
 gb = importlib.import_module("04_build_grid")
 tm = importlib.import_module("07_train_models")
+e2 = importlib.import_module("08_validate")
 
 SEASON_DIR = RAW_DIR / "gee" / "season"
 WINDOWS = {"mar": (3, 3), "apr": (4, 4), "may": (5, 5), "jun": (6, 6), "mar_may": (3, 5)}
@@ -80,9 +81,32 @@ def main() -> None:
         }
         print(f"[season] {name:<8} {per_window[name]}")
 
+    # Refit on March-May and compare with the main target.
+    feats = [f for f in tm.FEATURES if f == "log_dist_water" or f in layers]
+    signs = [tm.FEATURES[f] for f in feats]
+    X = tm.design(layers, n, feats)
+    refits = {}
+    targets = [("main_mar_jun", main_lst), ("mar_may", maps["mar_may"])]
+    for name, y in targets:
+        ok = np.isfinite(y)
+        idx = np.flatnonzero(ok)
+        folds = tm.block_folds(rows, cols, idx, 20)
+        make = lambda: tm.SignedLinear(signs)
+        cv = e2.metrics(y[ok], e2.oof_predictions(make, X[ok], y[ok], folds))
+        lin = make().fit(X[ok], y[ok])
+        eff = tm.model_tree_effect(lin.predict, layers, rows, cols, feats)
+        top = sorted(zip(feats, lin.coef), key=lambda t: -abs(t[1]))[:8]
+        refits[name] = {
+            "block_cv_600m": cv,
+            "tree_effect_c_per_10pp_canopy_90m_block": round(eff, 3),
+            "largest_coefficients_c_per_sd": {f: round(float(c), 3) for f, c in top},
+        }
+        print(f"[season] refit {name}: CV {cv}, tree effect {eff:+.3f} C per +10 pp")
+
     out = {
         "main_target": f"median clear-sky Landsat 8/9 LST, months {cfg['season_months']}, years {cfg['years']}",
         "windows": per_window,
+        "refit": refits,
     }
     path = ROOT / "research" / "results" / "season_check.json"
     path.parent.mkdir(parents=True, exist_ok=True)
