@@ -1,0 +1,112 @@
+{
+ "budget": 1000,
+ "defaults": {
+  "vulnerableRadiusM": 75,
+  "heritageCapacity": 0.5,
+  "exposureFloor": 0.15
+ },
+ "sweeps": {
+  "vulnerableRadiusM": [
+   {
+    "value": 50,
+    "is_default": false,
+    "jaccard_vs_default": 0.866,
+    "planted_mean_temp_C": 35.91,
+    "share_near_school_clinic": 0.543,
+    "sites": 15
+   },
+   {
+    "value": 75,
+    "is_default": true,
+    "jaccard_vs_default": 1,
+    "planted_mean_temp_C": 35.89,
+    "share_near_school_clinic": 0.782,
+    "sites": 13
+   },
+   {
+    "value": 100,
+    "is_default": false,
+    "jaccard_vs_default": 0.878,
+    "planted_mean_temp_C": 35.84,
+    "share_near_school_clinic": 0.887,
+    "sites": 14
+   },
+   {
+    "value": 150,
+    "is_default": false,
+    "jaccard_vs_default": 0.799,
+    "planted_mean_temp_C": 35.82,
+    "share_near_school_clinic": 0.995,
+    "sites": 13
+   }
+  ],
+  "heritageCapacity": [
+   {
+    "value": 0,
+    "is_default": false,
+    "jaccard_vs_default": 1,
+    "planted_mean_temp_C": 35.89,
+    "share_near_school_clinic": 0.782,
+    "sites": 13
+   },
+   {
+    "value": 0.25,
+    "is_default": false,
+    "jaccard_vs_default": 1,
+    "planted_mean_temp_C": 35.89,
+    "share_near_school_clinic": 0.782,
+    "sites": 13
+   },
+   {
+    "value": 0.5,
+    "is_default": true,
+    "jaccard_vs_default": 1,
+    "planted_mean_temp_C": 35.89,
+    "share_near_school_clinic": 0.782,
+    "sites": 13
+   },
+   {
+    "value": 1,
+    "is_default": false,
+    "jaccard_vs_default": 1,
+    "planted_mean_temp_C": 35.89,
+    "share_near_school_clinic": 0.782,
+    "sites": 13
+   }
+  ],
+  "exposureFloor": [
+   {
+    "value": 0,
+    "is_default": false,
+    "jaccard_vs_default": 0.858,
+    "planted_mean_temp_C": 35.82,
+    "share_near_school_clinic": 0.823,
+    "sites": 14
+   },
+   {
+    "value": 0.15,
+    "is_default": true,
+    "jaccard_vs_default": 1,
+    "planted_mean_temp_C": 35.89,
+    "share_near_school_clinic": 0.782,
+    "sites": 13
+   },
+   {
+    "value": 0.5,
+    "is_default": false,
+    "jaccard_vs_default": 0.731,
+    "planted_mean_temp_C": 35.96,
+    "share_near_school_clinic": 0.675,
+    "sites": 15
+   },
+   {
+    "value": 1,
+    "is_default": false,
+    "jaccard_vs_default": 0.475,
+    "planted_mean_temp_C": 36.08,
+    "share_near_school_clinic": 0.576,
+    "sites": 16
+   }
+  ]
+ }
+}
