@@ -1,8 +1,9 @@
 """Season check for the paper: does the March-June window mix pre-monsoon and monsoon-onset conditions?
 
 The main LST target is the median of clear Landsat 8/9 pixels, March-June 2019-2025. The monsoon usually
-reaches Kathmandu in mid-June, so this script compares that composite with March-May only and with each
-month on its own, then refits the heat model on March-May to see whether the conclusions change.
+reaches Kathmandu in mid-June, so this script compares that composite with March-May only, with each
+month on its own and with per-scene anomaly composites (each scene minus its own area mean), then refits
+the heat model on each to see whether the conclusions change.
 
 Needs Earth Engine (same login as 03_gee_export.py). Does not touch the main data files.
 
@@ -25,7 +26,28 @@ tm = importlib.import_module("07_train_models")
 e2 = importlib.import_module("08_validate")
 
 SEASON_DIR = RAW_DIR / "gee" / "season"
-WINDOWS = {"mar": (3, 3), "apr": (4, 4), "may": (5, 5), "jun": (6, 6), "mar_may": (3, 5)}
+WINDOWS = {"mar": (3, 3), "apr": (4, 4), "may": (5, 5), "jun": (6, 6), "mar_may": (3, 5),
+           "mar_jun_scene_anomaly": (3, 6), "mar_may_scene_anomaly": (3, 5)}
+# A scene enters the anomaly composites only if at least this share of the area is clear in it.
+MIN_CLEAR_SHARE = 0.5
+
+
+def scene_anomalies(col, region):
+    """Each scene minus its own area-mean LST, so the composite is not biased by which dates were clear
+    over which cells (March is ~8 C cooler than May; cloud gaps differ from cell to cell)."""
+    total = ee.Number(ee.Image.constant(1).reduceRegion(ee.Reducer.count(), region, 90).get("constant"))
+
+    def norm(img):
+        s = img.select("lst_c").reduceRegion(ee.Reducer.mean().combine(ee.Reducer.count(), sharedInputs=True), region, 90)
+        # Fully cloudy scenes give a null mean; give them 0 clear share so the filter drops them.
+        m = ee.Number(ee.Algorithms.If(s.get("lst_c_mean"), s.get("lst_c_mean"), 0))
+        c = ee.Number(ee.Algorithms.If(s.get("lst_c_count"), s.get("lst_c_count"), 0))
+        # toFloat(): each scene's value range differs after subtracting, and median() needs one band type.
+        return img.select("lst_c").subtract(m).toFloat().set("clear_share", c.divide(total))
+
+    return col.map(norm).filter(ee.Filter.gte("clear_share", MIN_CLEAR_SHARE))
+
+
 def corr(a, b):
     ok = np.isfinite(a) & np.isfinite(b)
     return round(float(np.corrcoef(a[ok], b[ok])[0, 1]), 3)
@@ -49,6 +71,8 @@ def main() -> None:
     scenes = {}
     for name, months in WINDOWS.items():
         col = gx.landsat_collection(region, {**cfg, "season_months": list(months)})
+        if name.endswith("scene_anomaly"):
+            col = scene_anomalies(col, region)
         scenes[name] = int(col.size().getInfo())
         if (SEASON_DIR / f"lst_{name}.tif").exists():
             print(f"[season] {name}: using existing download")
@@ -86,7 +110,7 @@ def main() -> None:
     signs = [tm.FEATURES[f] for f in feats]
     X = tm.design(layers, n, feats)
     refits = {}
-    targets = [("main_mar_jun", main_lst), ("mar_may", maps["mar_may"])]
+    targets = [("main_mar_jun", main_lst)] + [(k, maps[k]) for k in ("mar_may", "mar_jun_scene_anomaly", "mar_may_scene_anomaly")]
     for name, y in targets:
         ok = np.isfinite(y)
         idx = np.flatnonzero(ok)
