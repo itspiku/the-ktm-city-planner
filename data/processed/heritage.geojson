@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Kathmandu Durbar Square (Hanuman Dhoka) monument zone",
+        "note": "APPROXIMATE hand-drawn outline for planning constraints in this prototype, not the legal UNESCO boundary"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [85.3050, 27.7031], [85.3086, 27.7031], [85.3089, 27.7046],
+          [85.3082, 27.7062], [85.3056, 27.7062], [85.3048, 27.7047], [85.3050, 27.7031]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Swayambhu monument zone",
+        "note": "APPROXIMATE hand-drawn outline for planning constraints in this prototype, not the legal UNESCO boundary"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [85.2885, 27.7138], [85.2922, 27.7138], [85.2926, 27.7152],
+          [85.2918, 27.7163], [85.2890, 27.7163], [85.2881, 27.7151], [85.2885, 27.7138]
+        ]]
+      }
+    }
+  ]
+}
