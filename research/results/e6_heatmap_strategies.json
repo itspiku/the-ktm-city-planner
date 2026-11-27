@@ -1,0 +1,66 @@
+{
+ "budget": 1000,
+ "setting": {
+  "tree": "consensus",
+  "focus": "balanced",
+  "heat": "ramp"
+ },
+ "rows": [
+  {
+   "heat_map": "main",
+   "scored_on": "same heat map",
+   "random_vs_temperature_first": 0.636,
+   "heat_x_exposure_vs_temperature_first": 1.477,
+   "model_static_vs_temperature_first": 1.561
+  },
+  {
+   "heat_map": "main",
+   "scored_on": "main heat map",
+   "random_vs_temperature_first": 0.636,
+   "heat_x_exposure_vs_temperature_first": 1.477,
+   "model_static_vs_temperature_first": 1.561
+  },
+  {
+   "heat_map": "mar_may",
+   "scored_on": "same heat map",
+   "random_vs_temperature_first": 0.603,
+   "heat_x_exposure_vs_temperature_first": 1.245,
+   "model_static_vs_temperature_first": 1.428
+  },
+  {
+   "heat_map": "mar_may",
+   "scored_on": "main heat map",
+   "random_vs_temperature_first": 0.741,
+   "heat_x_exposure_vs_temperature_first": 1.493,
+   "model_static_vs_temperature_first": 1.486
+  },
+  {
+   "heat_map": "mar_jun_scene_anomaly",
+   "scored_on": "same heat map",
+   "random_vs_temperature_first": 0.604,
+   "heat_x_exposure_vs_temperature_first": 1.247,
+   "model_static_vs_temperature_first": 1.346
+  },
+  {
+   "heat_map": "mar_jun_scene_anomaly",
+   "scored_on": "main heat map",
+   "random_vs_temperature_first": 0.757,
+   "heat_x_exposure_vs_temperature_first": 1.53,
+   "model_static_vs_temperature_first": 1.548
+  },
+  {
+   "heat_map": "mar_may_scene_anomaly",
+   "scored_on": "same heat map",
+   "random_vs_temperature_first": 0.601,
+   "heat_x_exposure_vs_temperature_first": 1.231,
+   "model_static_vs_temperature_first": 1.341
+  },
+  {
+   "heat_map": "mar_may_scene_anomaly",
+   "scored_on": "main heat map",
+   "random_vs_temperature_first": 0.762,
+   "heat_x_exposure_vs_temperature_first": 1.523,
+   "model_static_vs_temperature_first": 1.528
+  }
+ ]
+}

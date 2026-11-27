@@ -4,15 +4,15 @@
 
 [   4 s] engine ready: 114 x 134 cells, 45285 buildings
 [   4 s] E3: intervention simulation
-[  25 s]   E3 done for tree effect "model"
-[  56 s]   E3 done for tree effect "consensus"
-[  75 s]   E3 done for tree effect "observed"
-[  75 s] E4: allocation strategies
-[  91 s]   budget 100 done
-[ 116 s]   budget 500 done
-[ 141 s]   budget 1000 done
-[ 168 s]   budget 2500 done
-[ 198 s]   budget 5000 done
+[  26 s]   E3 done for tree effect "model"
+[  63 s]   E3 done for tree effect "consensus"
+[  86 s]   E3 done for tree effect "observed"
+[  86 s] E4: allocation strategies
+[ 104 s]   budget 100 done
+[ 128 s]   budget 500 done
+[ 154 s]   budget 1000 done
+[ 181 s]   budget 2500 done
+[ 209 s]   budget 5000 done
 ┌─────────┬────────────────────────────┬───────┬─────────┬────────┬─────────┬──────────┬───────┐
 │ (index) │ strategy                   │ trees │ J       │ vsTemp │ J_p75   │ resDeg   │ T     │
 ├─────────┼────────────────────────────┼───────┼─────────┼────────┼─────────┼──────────┼───────┤
@@ -24,7 +24,7 @@
 │ 5       │ 'model_iterative_chunk10'  │ 1000  │ 316.493 │ 1.644  │ 294.167 │ 28585.47 │ 36.22 │
 │ 6       │ 'model_iterative_chunk200' │ 1000  │ 314.997 │ 1.636  │ 290.078 │ 28595.15 │ 36.16 │
 └─────────┴────────────────────────────┴───────┴─────────┴────────┴─────────┴──────────┴───────┘
-[ 258 s] E5: stability
+[ 301 s] E5: stability
 ┌─────────┬──────────────────────────────────┬───────┬───────┬──────────┬──────────┬───────┐
 │ (index) │ variant                          │ top10 │ plan  │ plan150m │ plan300m │ rho   │
 ├─────────┼──────────────────────────────────┼───────┼───────┼──────────┼──────────┼───────┤
@@ -46,4 +46,17 @@
 │ 1       │ 'consensus' │ 117.387     │ 192.534           │ 284.391         │ 300.533      │ 1.561                             │ 1.477                                │
 │ 2       │ 'observed'  │ 344.509     │ 566.377           │ 831.248         │ 880.148      │ 1.554                             │ 1.468                                │
 └─────────┴─────────────┴─────────────┴───────────────────┴─────────────────┴──────────────┴───────────────────────────────────┴──────────────────────────────────────┘
-[ 291 s] done
+[ 384 s] E6: strategy ranking under alternative heat maps
+┌─────────┬─────────────────────────┬─────────────────┬─────────────────────────────┬──────────────────────────────────────┬───────────────────────────────────┐
+│ (index) │ heat_map                │ scored_on       │ random_vs_temperature_first │ heat_x_exposure_vs_temperature_first │ model_static_vs_temperature_first │
+├─────────┼─────────────────────────┼─────────────────┼─────────────────────────────┼──────────────────────────────────────┼───────────────────────────────────┤
+│ 0       │ 'main'                  │ 'same heat map' │ 0.636                       │ 1.477                                │ 1.561                             │
+│ 1       │ 'main'                  │ 'main heat map' │ 0.636                       │ 1.477                                │ 1.561                             │
+│ 2       │ 'mar_may'               │ 'same heat map' │ 0.603                       │ 1.245                                │ 1.428                             │
+│ 3       │ 'mar_may'               │ 'main heat map' │ 0.741                       │ 1.493                                │ 1.486                             │
+│ 4       │ 'mar_jun_scene_anomaly' │ 'same heat map' │ 0.604                       │ 1.247                                │ 1.346                             │
+│ 5       │ 'mar_jun_scene_anomaly' │ 'main heat map' │ 0.757                       │ 1.53                                 │ 1.548                             │
+│ 6       │ 'mar_may_scene_anomaly' │ 'same heat map' │ 0.601                       │ 1.231                                │ 1.341                             │
+│ 7       │ 'mar_may_scene_anomaly' │ 'main heat map' │ 0.762                       │ 1.523                                │ 1.528                             │
+└─────────┴─────────────────────────┴─────────────────┴─────────────────────────────┴──────────────────────────────────────┴───────────────────────────────────┘
+[ 437 s] done
