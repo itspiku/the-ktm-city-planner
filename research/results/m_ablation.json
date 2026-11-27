@@ -1,0 +1,296 @@
+{
+ "full_model": {
+  "r2": 0.299,
+  "rmse_c": 1.151,
+  "mae_c": 0.921,
+  "bias_c": -0.001,
+  "n": 15276
+ },
+ "drop_group": {
+  "tree canopy": {
+   "features": [
+    "tree_frac",
+    "tree_frac_r100",
+    "tree_frac_r300",
+    "tree_frac_r600"
+   ],
+   "r2": 0.264,
+   "rmse_c": 1.18,
+   "mae_c": 0.941,
+   "bias_c": 0.007,
+   "n": 15276,
+   "delta_r2": -0.035,
+   "delta_mae_c": 0.02
+  },
+  "grass and shrubs": {
+   "features": [
+    "green_low_frac",
+    "green_low_frac_r100",
+    "green_low_frac_r300",
+    "green_low_frac_r600"
+   ],
+   "r2": 0.299,
+   "rmse_c": 1.151,
+   "mae_c": 0.921,
+   "bias_c": -0.001,
+   "n": 15276,
+   "delta_r2": 0.0,
+   "delta_mae_c": 0.0
+  },
+  "built-up surface": {
+   "features": [
+    "built_frac",
+    "built_frac_r100",
+    "built_frac_r300",
+    "built_frac_r600"
+   ],
+   "r2": 0.299,
+   "rmse_c": 1.151,
+   "mae_c": 0.921,
+   "bias_c": -0.001,
+   "n": 15276,
+   "delta_r2": 0.0,
+   "delta_mae_c": 0.0
+  },
+  "water": {
+   "features": [
+    "water_frac",
+    "log_dist_water",
+    "water_frac_r100",
+    "water_frac_r300",
+    "water_frac_r600"
+   ],
+   "r2": 0.275,
+   "rmse_c": 1.17,
+   "mae_c": 0.94,
+   "bias_c": -0.006,
+   "n": 15276,
+   "delta_r2": -0.024,
+   "delta_mae_c": 0.019
+  },
+  "buildings (cover, height)": {
+   "features": [
+    "bldg_cover",
+    "bldg_height_mean"
+   ],
+   "r2": 0.298,
+   "rmse_c": 1.151,
+   "mae_c": 0.921,
+   "bias_c": -0.001,
+   "n": 15276,
+   "delta_r2": -0.001,
+   "delta_mae_c": 0.0
+  },
+  "roads": {
+   "features": [
+    "road_frac"
+   ],
+   "r2": 0.298,
+   "rmse_c": 1.151,
+   "mae_c": 0.921,
+   "bias_c": -0.001,
+   "n": 15276,
+   "delta_r2": -0.001,
+   "delta_mae_c": 0.0
+  },
+  "bare ground": {
+   "features": [
+    "bare_frac"
+   ],
+   "r2": 0.299,
+   "rmse_c": 1.151,
+   "mae_c": 0.921,
+   "bias_c": -0.001,
+   "n": 15276,
+   "delta_r2": 0.0,
+   "delta_mae_c": 0.0
+  },
+  "surface brightness": {
+   "features": [
+    "albedo"
+   ],
+   "r2": 0.299,
+   "rmse_c": 1.151,
+   "mae_c": 0.921,
+   "bias_c": -0.001,
+   "n": 15276,
+   "delta_r2": 0.0,
+   "delta_mae_c": 0.0
+  },
+  "terrain (elevation, slope, aspect)": {
+   "features": [
+    "elev",
+    "slope_deg",
+    "northness"
+   ],
+   "r2": 0.276,
+   "rmse_c": 1.169,
+   "mae_c": 0.936,
+   "bias_c": -0.003,
+   "n": 15276,
+   "delta_r2": -0.023,
+   "delta_mae_c": 0.015
+  },
+  "all 100 m neighbourhood means": {
+   "features": [
+    "tree_frac_r100",
+    "green_low_frac_r100",
+    "built_frac_r100",
+    "water_frac_r100"
+   ],
+   "r2": 0.273,
+   "rmse_c": 1.172,
+   "mae_c": 0.938,
+   "bias_c": 0.004,
+   "n": 15276,
+   "delta_r2": -0.026,
+   "delta_mae_c": 0.017
+  },
+  "all 300 m neighbourhood means": {
+   "features": [
+    "tree_frac_r300",
+    "green_low_frac_r300",
+    "built_frac_r300",
+    "water_frac_r300"
+   ],
+   "r2": 0.299,
+   "rmse_c": 1.151,
+   "mae_c": 0.921,
+   "bias_c": -0.001,
+   "n": 15276,
+   "delta_r2": 0.0,
+   "delta_mae_c": 0.0
+  },
+  "all 600 m neighbourhood means": {
+   "features": [
+    "tree_frac_r600",
+    "green_low_frac_r600",
+    "built_frac_r600",
+    "water_frac_r600"
+   ],
+   "r2": 0.297,
+   "rmse_c": 1.153,
+   "mae_c": 0.924,
+   "bias_c": -0.007,
+   "n": 15276,
+   "delta_r2": -0.002,
+   "delta_mae_c": 0.003
+  },
+  "all neighbourhood means": {
+   "features": [
+    "tree_frac_r100",
+    "tree_frac_r300",
+    "tree_frac_r600",
+    "green_low_frac_r100",
+    "green_low_frac_r300",
+    "green_low_frac_r600",
+    "built_frac_r100",
+    "built_frac_r300",
+    "built_frac_r600",
+    "water_frac_r100",
+    "water_frac_r300",
+    "water_frac_r600"
+   ],
+   "r2": 0.27,
+   "rmse_c": 1.175,
+   "mae_c": 0.942,
+   "bias_c": -0.001,
+   "n": 15276,
+   "delta_r2": -0.029,
+   "delta_mae_c": 0.021
+  }
+ },
+ "group_alone": {
+  "tree canopy": {
+   "r2": 0.256,
+   "rmse_c": 1.186,
+   "mae_c": 0.953,
+   "bias_c": 0.001,
+   "n": 15276
+  },
+  "grass and shrubs": {
+   "r2": -0.085,
+   "rmse_c": 1.432,
+   "mae_c": 1.097,
+   "bias_c": 0.012,
+   "n": 15276
+  },
+  "built-up surface": {
+   "r2": 0.089,
+   "rmse_c": 1.312,
+   "mae_c": 1.021,
+   "bias_c": 0.017,
+   "n": 15276
+  },
+  "water": {
+   "r2": -0.074,
+   "rmse_c": 1.424,
+   "mae_c": 1.094,
+   "bias_c": -0.008,
+   "n": 15276
+  },
+  "buildings (cover, height)": {
+   "r2": -0.021,
+   "rmse_c": 1.389,
+   "mae_c": 1.07,
+   "bias_c": -0.003,
+   "n": 15276
+  },
+  "roads": {
+   "r2": -0.074,
+   "rmse_c": 1.424,
+   "mae_c": 1.098,
+   "bias_c": -0.008,
+   "n": 15276
+  },
+  "bare ground": {
+   "r2": -0.078,
+   "rmse_c": 1.427,
+   "mae_c": 1.1,
+   "bias_c": -0.008,
+   "n": 15276
+  },
+  "surface brightness": {
+   "r2": -0.077,
+   "rmse_c": 1.427,
+   "mae_c": 1.099,
+   "bias_c": -0.008,
+   "n": 15276
+  },
+  "terrain (elevation, slope, aspect)": {
+   "r2": 0.189,
+   "rmse_c": 1.238,
+   "mae_c": 0.992,
+   "bias_c": -0.001,
+   "n": 15276
+  },
+  "all 100 m neighbourhood means": {
+   "r2": 0.229,
+   "rmse_c": 1.207,
+   "mae_c": 0.967,
+   "bias_c": -0.011,
+   "n": 15276
+  },
+  "all 300 m neighbourhood means": {
+   "r2": 0.207,
+   "rmse_c": 1.224,
+   "mae_c": 0.98,
+   "bias_c": -0.006,
+   "n": 15276
+  },
+  "all 600 m neighbourhood means": {
+   "r2": 0.176,
+   "rmse_c": 1.247,
+   "mae_c": 0.984,
+   "bias_c": 0.003,
+   "n": 15276
+  },
+  "all neighbourhood means": {
+   "r2": 0.278,
+   "rmse_c": 1.168,
+   "mae_c": 0.936,
+   "bias_c": -0.004,
+   "n": 15276
+  }
+ }
+}
