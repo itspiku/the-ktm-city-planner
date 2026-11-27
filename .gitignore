@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+cache/
+
+# Data downloads and pipeline outputs (large, re-creatable).
+# The app's copy in web/public/data/ IS committed so the app runs without the pipeline.
+data/raw/
+data/processed/*
+!data/processed/heritage.geojson
+
+# Node
+node_modules/
+web/dist/
+
+# Secrets / local
+.env
+.env.*
+*.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.tsbuildinfo
