@@ -6,8 +6,8 @@
  *   E4  Allocation strategies with the same tree budget (100 ... 5,000): random, temperature-first,
  *       heat x exposure ranking (no model), model-based static ranking (the app), model-based iterative.
  *   E5  Stability: how much the recommended sites change with the tree effect, the planning focus, the heat
- *       weighting and the heat map itself (Jaccard overlap, Spearman rank correlation), and whether the
- *       ranking of strategies holds.
+ *       weighting and the heat map itself (Jaccard overlap of cells and of 150/300 m blocks, Spearman rank
+ *       correlation), and whether the ranking of strategies holds.
  *
  * All cooling numbers are MODELLED changes in summer surface temperature (Landsat LST), not measurements.
  *
@@ -442,17 +442,25 @@ for (const v of variants) {
   info[v.id] = { benefit, top, plan: new Set(plantedPerCell().keys()), metrics };
 }
 engine.restore(CP);
+/** The same cells, coarsened to blocks of `cells` x `cells` (5 = 150 m, 10 = 300 m). */
+const toBlocks = (s: Set<number>, cells: number) =>
+  new Set([...s].map((i) => Math.floor(Math.floor(i / g.cols) / cells) * 1000 + Math.floor((i % g.cols) / cells)));
 const stability = variants.map((v) => ({
   variant: v.id,
   ...v.set,
   jaccard_top10pct_vs_default: round(jaccard(info[v.id].top, info.default.top), 3),
   jaccard_1000_tree_plan_vs_default: round(jaccard(info[v.id].plan, info.default.plan), 3),
+  jaccard_1000_tree_plan_150m_blocks: round(jaccard(toBlocks(info[v.id].plan, 5), toBlocks(info.default.plan, 5)), 3),
+  jaccard_1000_tree_plan_300m_blocks: round(jaccard(toBlocks(info[v.id].plan, 10), toBlocks(info.default.plan, 10)), 3),
   spearman_benefit_vs_default: round(spearman(info[v.id].benefit, info.default.benefit), 3),
   planted_mean_temp_C: info[v.id].metrics.planted_mean_temp_C,
   share_trees_near_school_clinic: info[v.id].metrics.share_trees_near_school_clinic,
   residents_cooled_ge_0_05C: info[v.id].metrics.residents_cooled_ge_0_05C,
 }));
-console.table(stability.map((s) => ({ variant: s.variant, top10: s.jaccard_top10pct_vs_default, plan: s.jaccard_1000_tree_plan_vs_default, rho: s.spearman_benefit_vs_default })));
+console.table(stability.map((s) => ({
+  variant: s.variant, top10: s.jaccard_top10pct_vs_default, plan: s.jaccard_1000_tree_plan_vs_default,
+  plan150m: s.jaccard_1000_tree_plan_150m_blocks, plan300m: s.jaccard_1000_tree_plan_300m_blocks, rho: s.spearman_benefit_vs_default,
+})));
 
 // Focus cross-evaluation: a plan made for one focus, scored on every focus's objective (1,000 trees).
 const objKey: Record<Focus, keyof ReturnType<typeof evaluate>> = {
