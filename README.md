@@ -33,7 +33,7 @@ What the map shows on a summer day:
 | Place | Ground temperature |
 |---|---|
 | Swoyambhu forest | 29.9 °C |
-| Rani Pokhari (pond) | 31.5 °C |
+| Rani Pokhari (pond) | 31.7 °C |
 | New Road | 34.1 °C |
 | Putalisadak | 35.3 °C |
 | Tundikhel (open ground) | 36.9 °C |
