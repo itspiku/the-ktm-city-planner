@@ -24,6 +24,9 @@ The Ktm City Planner is a website with a **3D map of central Kathmandu** (from S
 - Every building is coloured by how hot that spot gets in summer: **red = hot, blue = cool**.
 - The heat comes from **real satellite data** (NASA/USGS Landsat), not guesses.
 - Click any spot to see its temperature and **why** it's hot: too much concrete, no trees, far from water, and so on.
+- **Real 3D hills:** the valley's shape comes from elevation data, so Swoyambhu hill rises out of the city and the forested Nagarjun hills stand behind it.
+- **Floating landmark labels** (Swoyambhu, Rani Pokhari, Thamel, Durbar Square, Tundikhel and more) show each place's temperature live. They show a cooling badge when your plans change it.
+- **Dark "heat mode"** (the default) makes the hot and cool colours glow; switch to a light daytime map with ☀.
 
 What the map shows on a summer day:
 
