@@ -3,12 +3,14 @@
 The main LST target is the median of clear Landsat 8/9 pixels, March-June 2019-2025. The monsoon usually
 reaches Kathmandu in mid-June, so this script compares that composite with March-May only, with each
 month on its own and with per-scene anomaly composites (each scene minus its own area mean), then refits
-the heat model on each to see whether the conclusions change.
+the heat model on each to see whether the conclusions change. It also saves the alternative maps on the
+grid for the planner stability test (E5 in web/experiments/run.ts).
 
 Needs Earth Engine (same login as 03_gee_export.py). Does not touch the main data files.
 
 Run:  .venv/Scripts/python pipeline/09_season_check.py
-Out:  data/raw/gee/season/*.tif, research/results/season_check.json
+Out:  data/raw/gee/season/*.tif, research/results/season_check.json,
+      research/results/maps/lst_alternatives.json
 """
 from __future__ import annotations
 
@@ -134,6 +136,11 @@ def main() -> None:
     }
     path = ROOT / "research" / "results" / "season_check.json"
     path.parent.mkdir(parents=True, exist_ok=True)
+    # Alternative heat maps on the grid, for the planner stability test (web/experiments/run.ts, E5).
+    alt = {k: [None if not np.isfinite(v) else round(float(v), 3) for v in maps[k]]
+           for k in ("mar_may", "mar_jun_scene_anomaly", "mar_may_scene_anomaly")}
+    (path.parent / "maps").mkdir(exist_ok=True)
+    (path.parent / "maps" / "lst_alternatives.json").write_text(json.dumps(alt), encoding="utf-8")
     path.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(f"[season] wrote {path.relative_to(ROOT)}")
 
