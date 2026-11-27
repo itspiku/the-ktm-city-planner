@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "experiments": "tsx experiments/run.ts",
+    "typecheck:experiments": "tsc --noEmit -p experiments"
   },
   "dependencies": {
     "@turf/turf": "^7.4.0",
