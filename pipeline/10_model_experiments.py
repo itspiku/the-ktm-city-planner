@@ -6,6 +6,7 @@ Each experiment is a subcommand and writes research/results/m_<name>.json:
   ridge       strength of the ridge penalty in the constrained linear model; accuracy and the tree coefficients
   cv_design   random (non-spatial) folds vs spatial blocks of 150 m to 1.2 km: how optimistic each design is
   reverse_time  fit on 2022-25 summer LST, predict 2014-17 (the opposite direction to E2's temporal test)
+  coefficients  readable coefficient table of the app model (effect per sd and per unit, sign rule, calibration)
 
 All accuracy numbers use 5-fold spatial block cross-validation with 600 m blocks unless stated otherwise.
 
@@ -189,6 +190,25 @@ def reverse_time(D) -> dict:
         print(f"  {name:<14} time only R2 {out[name]['time_only_all_cells']['r2']:.3f}  "
               f"space+time R2 {out[name]['space_and_time_600m_blocks']['r2']:.3f}")
     return out
+
+
+@experiment
+def coefficients(D) -> dict:
+    """Readable coefficient table of the exported (app) model: effect per standard deviation, effect per unit,
+    the sign rule each feature had to obey, and whether the tree calibration scaled it."""
+    model = json.loads((PROCESSED_DIR / "model.json").read_text(encoding="utf-8"))
+    trees = set(model.get("tree_features", []))
+    rows = []
+    for f, c, s in zip(model["features"], model["coef"], model["std"]):
+        rule = {-1: "can only cool", 1: "can only warm", 0: "free"}[tm.FEATURES.get(f, 0)]
+        rows.append({"feature": f, "label": model["labels"].get(f, f), "c_per_sd": round(c, 4),
+                     "c_per_unit": round(c / s, 4) if s else None, "sign_rule": rule,
+                     "tree_calibrated": f in trees, "used": abs(c) > 1e-6})
+    rows.sort(key=lambda r: -abs(r["c_per_sd"]))
+    for r in rows[:10]:
+        print(f"  {r['label']:<28} {r['c_per_sd']:+.3f} C per sd   ({r['sign_rule']})")
+    return {"intercept_c": model["intercept"], "tree_calibration_factor": model["tree_calibration"]["applied_factor"],
+            "coefficients": rows}
 
 
 def main() -> None:
