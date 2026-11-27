@@ -92,6 +92,8 @@ function offsetsFor(radiusCells: number): [number, number][] {
 export type HeatWeight = "ramp" | "p75";
 
 export type ScoreOptions = {
+  /** Temperatures to weight by (default: the unedited map). Thresholds always come from the unedited map. */
+  temp?: Float32Array;
   heat?: HeatWeight;
 };
 
@@ -120,15 +122,16 @@ export function cellWeights(engine: Engine, focus: Focus, opts: ScoreOptions = {
   for (let i = 0; i < n; i++) exposure[i] = wr * rN[i] + ww * wN[i] + wv * vN[i];
 
   // Weight of cooling at each cell: hotter + more exposed = more valuable.
+  const temp = opts.temp ?? engine.displayBase;
   const base = engine.displayBase;
   const w = new Float32Array(n);
   if (opts.heat === "p75") {
     const p75 = percentile(base, 75);
-    for (let i = 0; i < n; i++) w[i] = Math.max(0, safe(base[i]) - p75) * (0.15 + exposure[i]);
+    for (let i = 0; i < n; i++) w[i] = Math.max(0, safe(temp[i]) - p75) * (0.15 + exposure[i]);
   } else {
     const p20 = percentile(base, 20), p95 = percentile(base, 95);
     for (let i = 0; i < n; i++) {
-      const h = Math.min(1.5, Math.max(0, (safe(base[i]) - p20) / Math.max(p95 - p20, 1e-6)));
+      const h = Math.min(1.5, Math.max(0, (safe(temp[i]) - p20) / Math.max(p95 - p20, 1e-6)));
       w[i] = h * (0.15 + exposure[i]);
     }
   }
