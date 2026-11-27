@@ -4,6 +4,8 @@ What this adds to the checks in 07
   1. Full error metrics (R2, RMSE, MAE, bias) for the three candidate models under spatial block CV
      (600 m and 1.2 km blocks), at the 30 m grid and at ~90 m (close to Landsat's ~100 m thermal pixel).
   2. Repeated block hold-out: 20% of 600 m blocks are never seen in training; repeated with 20 random draws.
+  3. Temporal transfer: fit on 2014-17 summer LST, test on 2022-25 summer LST (spatial anomalies, since the
+     two periods had different weather), both on all cells and on held-out blocks (space + time).
 
 Run:  .venv/Scripts/python pipeline/08_validate.py
 Out:  research/results/e2_validation.json
@@ -54,6 +56,10 @@ def oof_predictions(make, X, y, folds):
 def block_ids(rows, cols, idx, block_cells):
     r, c = np.divmod(idx, cols)
     return (r // block_cells) * 10000 + (c // block_cells)
+
+
+def anomaly(a):
+    return a - np.nanmean(a)
 
 
 def main() -> None:
@@ -108,6 +114,28 @@ def main() -> None:
            for name, ms in hold.items()},
     }
     print(f"[e2] hold-out signed_linear: {report['block_holdout']['signed_linear']}")
+
+    # 3. Temporal transfer 2014-17 -> 2022-25 (anomalies from each period's spatial mean).
+    early, late = tm.arr(layers, "lst_early", n), tm.arr(layers, "lst_late", n)
+    okt = np.isfinite(early) & np.isfinite(late)
+    ye, yl = anomaly(np.where(okt, early, np.nan))[okt], anomaly(np.where(okt, late, np.nan))[okt]
+    Xt = X[okt]
+    idx_t = np.flatnonzero(okt)
+    temporal = {"note": "features are present-day for both periods; LST as anomaly from each period's mean",
+                "period_means_c": {"2014_17": round(float(np.nanmean(early[okt])), 2),
+                                   "2022_25": round(float(np.nanmean(late[okt])), 2)},
+                "persistence_early_map_as_prediction_of_late": metrics(yl, ye)}
+    folds_t = tm.block_folds(rows, cols, idx_t, 20)
+    for name, make in candidates(signs).items():
+        p_all = make().fit(Xt, ye).predict(Xt)
+        p_blk = np.empty_like(yl)
+        for k in range(tm.FOLDS):
+            tr, te = folds_t != k, folds_t == k
+            p_blk[te] = make().fit(Xt[tr], ye[tr]).predict(Xt[te])
+        temporal[name] = {"time_only_all_cells": metrics(yl, p_all),
+                          "space_and_time_600m_blocks": metrics(yl, p_blk)}
+    report["temporal_transfer"] = temporal
+    print(f"[e2] temporal signed_linear: {temporal['signed_linear']}")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / "e2_validation.json"
