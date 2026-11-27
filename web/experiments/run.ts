@@ -1,38 +1,44 @@
 /**
- * Research experiments, run on the app's own engine so the paper's numbers match the app.
+ * Research experiments E3-E5, run on the app's own engine so the paper's numbers match the app.
  *
  *   E3  Intervention simulation: cooling from ~12 street trees, a pocket park or cool roofs at sampled
  *       eligible sites, under each tree-effect option.
+ *   E4  Allocation strategies with the same tree budget (100 ... 5,000): random, temperature-first,
+ *       heat x exposure ranking (no model), model-based ranking (the app).
  *
  * All cooling numbers are MODELLED changes in summer surface temperature (Landsat LST), not measurements.
  *
  * Run (from web/):  npm run experiments
- * Out:              research/results/e3_*
+ * Out:              research/results/e3_*, e4_*, maps/*.csv
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FeatureCollection } from "geojson";
 import { Engine, LngLat, PARK_TARGET, Snapshot } from "../src/engine/engine";
-import { cellCenter, cellPoint, cellPolygon, loadGrid } from "../src/engine/grid";
+import { cellCenter, cellPoint, cellPolygon, loadGrid, toCell } from "../src/engine/grid";
 import { loadModel, setTreeEffect } from "../src/engine/model";
-import { FOCUS, Focus, HeatWeight, cellWeights, computeScores } from "../src/engine/planner";
+import { FOCUS, Focus, HeatWeight, Plan, cellWeights, computeScores, makePlan, planSpots } from "../src/engine/planner";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DATA = resolve(HERE, "../public/data");
 const OUT = resolve(HERE, "../../research/results");
-mkdirSync(OUT, { recursive: true });
+mkdirSync(resolve(OUT, "maps"), { recursive: true });
 
 // The engine's loaders use fetch(); serve the app's data files from disk.
 globalThis.fetch = (async (url: string | URL) =>
   new Response(readFileSync(resolve(DATA, basename(String(url)))))) as typeof fetch;
 
 // ------------------------------------------------------------------------------------------ settings
+const BUDGETS = [100, 500, 1000, 2500, 5000];
+const RANDOM_SEEDS = 10;
 const E3_SAMPLES = 150;
 const TREE_OPTIONS = ["model", "consensus", "observed"] as const;
 type TreeOption = (typeof TREE_OPTIONS)[number];
 type Setting = { tree: TreeOption; focus: Focus; heat: HeatWeight };
 const DEFAULT: Setting = { tree: "consensus", focus: "balanced", heat: "ramp" };
+const STRATEGIES = ["random", "temperature_first", "heat_x_exposure", "model_static"] as const;
+type Strategy = (typeof STRATEGIES)[number];
 
 // --------------------------------------------------------------------------------------------- setup
 const t0 = Date.now();
@@ -56,11 +62,13 @@ function useTreeEffect(opt: TreeOption) {
 }
 useTreeEffect(DEFAULT.tree);
 
-// Weights for scoring cooling: fixed at the unedited map.
+// Weights for evaluating plans: fixed at the unedited map, identical for every strategy.
 const FOCI = Object.keys(FOCUS) as Focus[];
 const W: Record<string, Float32Array> = {};
 for (const f of FOCI) W[`${f}_ramp`] = cellWeights(engine, f).w;
 W.balanced_p75 = cellWeights(engine, "balanced", { heat: "p75" }).w;
+const vulnNear = cellWeights(engine, "balanced").vulnerableNear;
+const pop = Float32Array.from(L.pop ?? new Float32Array(n), (v) => (Number.isFinite(v) ? v : 0));
 const T0 = engine.displayBase.slice();
 
 // ------------------------------------------------------------------------------------------- helpers
@@ -84,6 +92,7 @@ function shuffle<T>(a: T[], seed: number): T[] {
 }
 const round = (v: number, d = 4) => Math.round(v * 10 ** d) / 10 ** d;
 const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / Math.max(1, a.length);
+const sd = (a: number[]) => Math.sqrt(mean(a.map((v) => (v - mean(a)) ** 2)));
 const quantile = (a: number[], q: number) => {
   const s = a.slice().sort((x, y) => x - y);
   return s.length ? s[Math.min(s.length - 1, Math.round(q * (s.length - 1)))] : NaN;
@@ -105,11 +114,90 @@ function cooling(): Float64Array {
   }
   return d;
 }
+/** Trees actually planted per cell (from the engine's tree list). */
+function plantedPerCell(): Map<number, number> {
+  const m = new Map<number, number>();
+  for (const [lon, lat] of engine.trees) {
+    const i = toCell(g, lon, lat);
+    if (i >= 0) m.set(i, (m.get(i) ?? 0) + 1);
+  }
+  return m;
+}
 const weighted = (w: Float32Array, d: Float64Array) => {
   let s = 0;
   for (let i = 0; i < n; i++) s += w[i] * d[i];
   return s;
 };
+
+/** Plan metrics, all from the same modelled cooling field. */
+function evaluate() {
+  const d = cooling();
+  const alloc = plantedPerCell();
+  let trees = 0, heat = 0, nearV = 0;
+  const blocks = new Set<number>();
+  for (const [i, k] of alloc) {
+    trees += k;
+    heat += k * T0[i];
+    if (vulnNear[i] > 0) nearV += k;
+    blocks.add(Math.floor(Math.floor(i / g.cols) / 10) * 1000 + Math.floor((i % g.cols) / 10));
+  }
+  let resDeg = 0, res005 = 0, res01 = 0, area = 0, maxC = 0;
+  for (let i = 0; i < n; i++) {
+    resDeg += pop[i] * d[i];
+    if (d[i] >= 0.05) res005 += pop[i];
+    if (d[i] >= 0.1) res01 += pop[i];
+    area += d[i];
+    maxC = Math.max(maxC, d[i]);
+  }
+  const J = weighted(W.balanced_ramp, d);
+  return {
+    trees_planted: trees,
+    cells_planted: alloc.size,
+    blocks_300m_with_trees: blocks.size,
+    objective_balanced: round(J, 3),
+    objective_per_100_trees: round((J / Math.max(1, trees)) * 100, 4),
+    objective_balanced_p75: round(weighted(W.balanced_p75, d), 3),
+    objective_residents: round(weighted(W.residents_ramp, d), 3),
+    objective_walkers: round(weighted(W.walkers_ramp, d), 3),
+    objective_vulnerable: round(weighted(W.vulnerable_ramp, d), 3),
+    resident_degC: round(resDeg, 2),
+    residents_cooled_ge_0_05C: Math.round(res005),
+    residents_cooled_ge_0_1C: Math.round(res01),
+    area_mean_cooling_C: round(area / n, 5),
+    max_cooling_C: round(maxC, 3),
+    planted_mean_temp_C: round(heat / Math.max(1, trees), 2),
+    share_trees_near_school_clinic: round(nearV / Math.max(1, trees), 3),
+  };
+}
+
+function plant(alloc: Map<number, number>): number {
+  if (!alloc.size) return 0;
+  return engine.addTrees(planSpots(engine, { alloc } as Plan)).planted;
+}
+function fill(order: number[], cap: Int32Array, budget: number) {
+  const alloc = new Map<number, number>();
+  let left = budget;
+  for (const i of order) {
+    if (left <= 0) break;
+    const k = Math.min(left, cap[i]);
+    if (k > 0) { alloc.set(i, k); left -= k; }
+  }
+  return alloc;
+}
+
+/** Run one strategy from the unedited state; leaves the plan applied to the engine. */
+function runStrategy(s: Strategy, budget: number, set: Setting, seed = 1) {
+  useTreeEffect(set.tree);
+  const opts = { heat: set.heat };
+  const sc = computeScores(engine, set.focus, opts);
+  const feasible = [...Array(n).keys()].filter((i) => sc.capacity[i] > 0);
+  const w = cellWeights(engine, set.focus, opts).w;
+  if (s === "random") plant(fill(shuffle(feasible, seed), sc.capacity, budget));
+  else if (s === "temperature_first") plant(fill(feasible.slice().sort((a, b) => T0[b] - T0[a]), sc.capacity, budget));
+  else if (s === "heat_x_exposure") plant(fill(feasible.slice().sort((a, b) => w[b] - w[a]), sc.capacity, budget));
+  else plant(makePlan(engine, sc, budget).alloc);
+  return evaluate();
+}
 
 // ================================================================================== E3 interventions
 log("E3: intervention simulation");
@@ -209,5 +297,59 @@ writeJson("e3_interventions.json", {
   },
   summary: e3Summary,
 });
+
+// ================================================================================ E4 strategy comparison
+log("E4: allocation strategies");
+const e4Rows: Record<string, unknown>[] = [];
+for (const budget of BUDGETS) {
+  for (const s of STRATEGIES) {
+    const seeds = s === "random" ? RANDOM_SEEDS : 1;
+    for (let seed = 1; seed <= seeds; seed++) {
+      const r = runStrategy(s, budget, DEFAULT, seed);
+      e4Rows.push({ budget, strategy: s, seed, ...r });
+      if (budget === 1000 && seed === 1 && (s === "model_static" || s === "temperature_first")) {
+        const d = cooling(), alloc = plantedPerCell();
+        writeCsv(`maps/plan_1000_${s}.csv`, [...Array(n).keys()].map((i) => ({
+          cell: i, lon: round(cellCenter(g, i)[0], 6), lat: round(cellCenter(g, i)[1], 6),
+          base_temp_C: round(T0[i], 2), trees: alloc.get(i) ?? 0, cooling_C: round(d[i], 4),
+        })));
+      }
+    }
+  }
+  log(`  budget ${budget} done`);
+}
+engine.restore(CP);
+writeCsv("e4_strategies.csv", e4Rows);
+
+const e4Summary: Record<string, unknown>[] = [];
+for (const budget of BUDGETS) {
+  const rows = e4Rows.filter((r) => r.budget === budget);
+  const ref = Number(rows.find((r) => r.strategy === "temperature_first")!.objective_balanced);
+  for (const s of new Set(rows.map((r) => String(r.strategy)))) {
+    const rs = rows.filter((r) => r.strategy === s);
+    const pick = (c: string) => rs.map((r) => Number(r[c]));
+    e4Summary.push({
+      budget, strategy: s, runs: rs.length,
+      trees_planted: round(mean(pick("trees_planted")), 1),
+      objective_balanced: round(mean(pick("objective_balanced")), 3),
+      objective_sd: rs.length > 1 ? round(sd(pick("objective_balanced")), 3) : 0,
+      vs_temperature_first: round(mean(pick("objective_balanced")) / ref, 3),
+      objective_balanced_p75: round(mean(pick("objective_balanced_p75")), 3),
+      resident_degC: round(mean(pick("resident_degC")), 2),
+      residents_cooled_ge_0_05C: Math.round(mean(pick("residents_cooled_ge_0_05C"))),
+      planted_mean_temp_C: round(mean(pick("planted_mean_temp_C")), 2),
+      share_trees_near_school_clinic: round(mean(pick("share_trees_near_school_clinic")), 3),
+      blocks_300m_with_trees: round(mean(pick("blocks_300m_with_trees")), 1),
+      max_cooling_C: round(mean(pick("max_cooling_C")), 3),
+    });
+  }
+}
+writeJson("e4_strategies.json", {
+  setting: DEFAULT,
+  note: "Every strategy uses the same capacity limits (no roofs, water, heritage halved) and is scored with the same modelled cooling field. objective = sum over cells of weight x cooling, weight = heat ramp x (0.15 + balanced exposure). The model-based strategies optimise this objective, so objective_balanced_p75 and the resident metrics are reported as checks that do not share its exact form.",
+  random_seeds: RANDOM_SEEDS,
+  summary: e4Summary,
+});
+console.table(e4Summary.filter((r) => r.budget === 1000).map((r) => ({ strategy: r.strategy, trees: r.trees_planted, J: r.objective_balanced, vsTemp: r.vs_temperature_first, J_p75: r.objective_balanced_p75, resDeg: r.resident_degC, T: r.planted_mean_temp_C })));
 
 log("done");
