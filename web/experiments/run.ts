@@ -5,15 +5,16 @@
  *       eligible sites, under each tree-effect option.
  *   E4  Allocation strategies with the same tree budget (100 ... 5,000): random, temperature-first,
  *       heat x exposure ranking (no model), model-based static ranking (the app), model-based iterative.
- *   E5  Stability: how much the recommended sites change with the tree effect, the planning focus and the
- *       heat weighting (Jaccard overlap, Spearman rank correlation), and whether the ranking of strategies holds.
+ *   E5  Stability: how much the recommended sites change with the tree effect, the planning focus, the heat
+ *       weighting and the heat map itself (Jaccard overlap, Spearman rank correlation), and whether the
+ *       ranking of strategies holds.
  *
  * All cooling numbers are MODELLED changes in summer surface temperature (Landsat LST), not measurements.
  *
  * Run (from web/):  npm run experiments
  * Out:              research/results/e3_*, e4_*, e5_*, maps/*.csv
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FeatureCollection } from "geojson";
@@ -37,7 +38,8 @@ const RANDOM_SEEDS = 10;
 const E3_SAMPLES = 150;
 const TREE_OPTIONS = ["model", "consensus", "observed"] as const;
 type TreeOption = (typeof TREE_OPTIONS)[number];
-type Setting = { tree: TreeOption; focus: Focus; heat: HeatWeight };
+/** heatMap: weight by an alternative LST composite (from pipeline/09_season_check.py) instead of the main one. */
+type Setting = { tree: TreeOption; focus: Focus; heat: HeatWeight; heatMap?: string };
 const DEFAULT: Setting = { tree: "consensus", focus: "balanced", heat: "ramp" };
 const STRATEGIES = ["random", "temperature_first", "heat_x_exposure", "model_static", "model_iterative"] as const;
 type Strategy = (typeof STRATEGIES)[number];
@@ -72,6 +74,25 @@ W.balanced_p75 = cellWeights(engine, "balanced", { heat: "p75" }).w;
 const vulnNear = cellWeights(engine, "balanced").vulnerableNear;
 const pop = Float32Array.from(L.pop ?? new Float32Array(n), (v) => (Number.isFinite(v) ? v : 0));
 const T0 = engine.displayBase.slice();
+
+// Alternative heat maps, rescaled to the main map's mean and spread so the same percentile thresholds apply.
+const ALT: Record<string, Float32Array> = {};
+const altPath = resolve(OUT, "maps/lst_alternatives.json");
+if (existsSync(altPath)) {
+  // (mean/sd helpers are defined further down, so compute inline here)
+  const stats = (a: ArrayLike<number>) => {
+    const v = Array.from(a).filter(Number.isFinite);
+    const m = v.reduce((s, x) => s + x, 0) / v.length;
+    return [m, Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length)];
+  };
+  const [m0, s0] = stats(T0);
+  for (const [k, arr] of Object.entries(JSON.parse(readFileSync(altPath, "utf8")) as Record<string, (number | null)[]>)) {
+    const a = Float32Array.from(arr, (v) => (v === null ? NaN : v));
+    const [m1, s1] = stats(a);
+    ALT[k] = a.map((v) => m0 + ((v - m1) / s1) * s0);
+  }
+}
+const scoreOpts = (set: Setting) => ({ heat: set.heat, temp: set.heatMap ? ALT[set.heatMap] : undefined });
 
 // ------------------------------------------------------------------------------------------- helpers
 function rng(seed: number) {
@@ -217,7 +238,7 @@ function fill(order: number[], cap: Int32Array, budget: number) {
 /** Run one strategy from the unedited state; leaves the plan applied to the engine. */
 function runStrategy(s: Strategy, budget: number, set: Setting, seed = 1, chunk?: number) {
   useTreeEffect(set.tree);
-  const opts = { heat: set.heat };
+  const opts = scoreOpts(set);
   const sc = computeScores(engine, set.focus, opts);
   const feasible = [...Array(n).keys()].filter((i) => sc.capacity[i] > 0);
   const w = cellWeights(engine, set.focus, opts).w;
@@ -407,13 +428,14 @@ const variants: { id: string; set: Setting }[] = [
   { id: "focus_walkers", set: { ...DEFAULT, focus: "walkers" } },
   { id: "focus_vulnerable", set: { ...DEFAULT, focus: "vulnerable" } },
   { id: "heat_p75", set: { ...DEFAULT, heat: "p75" } },
+  ...Object.keys(ALT).map((k) => ({ id: `heat_map_${k}`, set: { ...DEFAULT, heatMap: k } })),
 ];
 const candidates = [...Array(n).keys()].filter((i) => cap0[i] > 0);
 const topK = Math.round(candidates.length * 0.1);
 const info: Record<string, { benefit: number[]; top: Set<number>; plan: Set<number>; metrics: ReturnType<typeof evaluate> }> = {};
 for (const v of variants) {
   useTreeEffect(v.set.tree);
-  const sc = computeScores(engine, v.set.focus, { heat: v.set.heat });
+  const sc = computeScores(engine, v.set.focus, scoreOpts(v.set));
   const benefit = candidates.map((i) => sc.benefit[i]);
   const top = new Set(candidates.slice().sort((a, b) => sc.benefit[b] - sc.benefit[a]).slice(0, topK));
   const metrics = runStrategy("model_static", 1000, v.set);
