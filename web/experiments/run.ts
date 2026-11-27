@@ -4,7 +4,7 @@
  *   E3  Intervention simulation: cooling from ~12 street trees, a pocket park or cool roofs at sampled
  *       eligible sites, under each tree-effect option.
  *   E4  Allocation strategies with the same tree budget (100 ... 5,000): random, temperature-first,
- *       heat x exposure ranking (no model), model-based ranking (the app).
+ *       heat x exposure ranking (no model), model-based static ranking (the app), model-based iterative.
  *
  * All cooling numbers are MODELLED changes in summer surface temperature (Landsat LST), not measurements.
  *
@@ -37,7 +37,7 @@ const TREE_OPTIONS = ["model", "consensus", "observed"] as const;
 type TreeOption = (typeof TREE_OPTIONS)[number];
 type Setting = { tree: TreeOption; focus: Focus; heat: HeatWeight };
 const DEFAULT: Setting = { tree: "consensus", focus: "balanced", heat: "ramp" };
-const STRATEGIES = ["random", "temperature_first", "heat_x_exposure", "model_static"] as const;
+const STRATEGIES = ["random", "temperature_first", "heat_x_exposure", "model_static", "model_iterative"] as const;
 type Strategy = (typeof STRATEGIES)[number];
 
 // --------------------------------------------------------------------------------------------- setup
@@ -186,17 +186,31 @@ function fill(order: number[], cap: Int32Array, budget: number) {
 }
 
 /** Run one strategy from the unedited state; leaves the plan applied to the engine. */
-function runStrategy(s: Strategy, budget: number, set: Setting, seed = 1) {
+function runStrategy(s: Strategy, budget: number, set: Setting, seed = 1, chunk?: number) {
   useTreeEffect(set.tree);
   const opts = { heat: set.heat };
   const sc = computeScores(engine, set.focus, opts);
   const feasible = [...Array(n).keys()].filter((i) => sc.capacity[i] > 0);
   const w = cellWeights(engine, set.focus, opts).w;
+  let iterations = 1;
   if (s === "random") plant(fill(shuffle(feasible, seed), sc.capacity, budget));
   else if (s === "temperature_first") plant(fill(feasible.slice().sort((a, b) => T0[b] - T0[a]), sc.capacity, budget));
   else if (s === "heat_x_exposure") plant(fill(feasible.slice().sort((a, b) => w[b] - w[a]), sc.capacity, budget));
-  else plant(makePlan(engine, sc, budget).alloc);
-  return evaluate();
+  else if (s === "model_static") plant(makePlan(engine, sc, budget).alloc);
+  else {
+    // Re-score after every chunk: weights use the *current* (cooled) map, capacity and land cover are updated.
+    const step = chunk ?? Math.max(10, Math.round(budget / 20));
+    let planted = 0;
+    iterations = 0;
+    while (planted < budget) {
+      const s2 = computeScores(engine, set.focus, { ...opts, temp: engine.display });
+      const got = plant(makePlan(engine, s2, Math.min(step, budget - planted)).alloc);
+      iterations++;
+      if (!got) break;
+      planted += got;
+    }
+  }
+  return { iterations, ...evaluate() };
 }
 
 // ================================================================================== E3 interventions
@@ -318,6 +332,8 @@ for (const budget of BUDGETS) {
   }
   log(`  budget ${budget} done`);
 }
+// Chunk-size check for the iterative strategy.
+for (const chunk of [10, 200]) e4Rows.push({ budget: 1000, strategy: `model_iterative_chunk${chunk}`, seed: 1, ...runStrategy("model_iterative", 1000, DEFAULT, 1, chunk) });
 engine.restore(CP);
 writeCsv("e4_strategies.csv", e4Rows);
 
