@@ -3,6 +3,7 @@
 Each experiment is a subcommand and writes research/results/m_<name>.json:
   ablation    drop one group of features at a time (and fit each group alone); change in block-CV accuracy
   importance  permutation importance of each feature group on held-out blocks (how much worse when scrambled)
+  ridge       strength of the ridge penalty in the constrained linear model; accuracy and the tree coefficients
 
 All accuracy numbers use 5-fold spatial block cross-validation with 600 m blocks unless stated otherwise.
 
@@ -120,6 +121,25 @@ def importance(D, repeats: int = 5) -> dict:
                               for k, v in sorted(perm_err.items(), key=lambda t: -np.mean(t[1]))}}
     for k, v in out["mae_increase_c"].items():
         print(f"  {k:<36} +{v:.3f} C")
+    return out
+
+
+@experiment
+def ridge(D) -> dict:
+    """The main model uses alpha = 1. Check that accuracy and the tree effect do not hinge on that choice."""
+    allc = list(range(len(D.feats)))
+    tree = [j for j, f in enumerate(D.feats) if f.startswith("tree_frac")]
+    Xo, yo = D.X[D.ok], D.y[D.ok]
+    out = {}
+    for alpha in (0.01, 0.1, 1, 10, 100, 1000):
+        m = block_cv(D, allc, make=lambda a=alpha: tm.SignedLinear(D.signs, alpha=a))
+        fit = tm.SignedLinear(D.signs, alpha=alpha).fit(Xo, yo)
+        # Sum of tree slopes in deg C per unit share: cooling of +10 pp canopy everywhere (cell and all radii).
+        tree_c_per_10pp = float(sum(fit.coef[j] / fit.sd[j] for j in tree) * 0.1)
+        out[str(alpha)] = {**m, "nonzero_coefficients": int((np.abs(fit.coef) > 1e-6).sum()),
+                           "tree_c_per_10pp_everywhere": round(tree_c_per_10pp, 3)}
+        print(f"  alpha {alpha:<6} R2 {m['r2']:.3f} MAE {m['mae_c']:.3f}  nonzero {out[str(alpha)]['nonzero_coefficients']}"
+              f"  trees {tree_c_per_10pp:+.3f} C/10pp")
     return out
 
 
