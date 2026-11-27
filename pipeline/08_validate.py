@@ -49,6 +49,35 @@ def candidates(signs):
     }
 
 
+class CalibratedLinear:
+    """Signed linear model with the tree coefficients fixed at `factor` x their fitted value and every
+    other coefficient refitted (same sign bounds). Shows whether a stronger tree effect is still consistent
+    with the cross-section once the other factors are allowed to adjust."""
+
+    def __init__(self, signs, tree_idx, factor):
+        self.signs, self.tree_idx, self.factor = np.array(signs), list(tree_idx), factor
+
+    def fit(self, X, y):
+        from scipy.optimize import lsq_linear
+
+        base = tm.SignedLinear(self.signs).fit(X, y)
+        self.mu, self.sd, self.b0 = base.mu, base.sd, base.b0
+        Z = (np.where(np.isnan(X), self.mu, X) - self.mu) / self.sd
+        coef = base.coef.copy()
+        coef[self.tree_idx] *= self.factor
+        other = [k for k in range(Z.shape[1]) if k not in self.tree_idx]
+        r = y - self.b0 - Z[:, self.tree_idx] @ coef[self.tree_idx]
+        A = np.vstack([Z[:, other], np.eye(len(other))])
+        s = self.signs[other]
+        lo, hi = np.where(s > 0, 0, -np.inf), np.where(s < 0, 0, np.inf)
+        coef[other] = lsq_linear(A, np.concatenate([r, np.zeros(len(other))]), bounds=(lo, hi)).x
+        self.coef = coef
+        return self
+
+    def predict(self, X):
+        return self.b0 + ((np.where(np.isnan(X), self.mu, X) - self.mu) / self.sd) @ self.coef
+
+
 def oof_predictions(make, X, y, folds):
     oof = np.empty_like(y)
     for k in range(tm.FOLDS):
@@ -208,8 +237,18 @@ def main() -> None:
             c[tree_idx] *= opt["factor"] / applied
             calib[opt["id"]] = {"factor": opt["factor"], **metrics(yo, model["intercept"] + Z @ c)}
         report["calibration_cost_in_sample"] = calib
-        print(f"[e2] calibration cost: {calib}")
+        print(f"[e2] calibration cost (other coefficients kept): {calib}")
 
+        # Same, but letting every other coefficient refit around the fixed tree effect (block CV, 600 m).
+        folds = tm.block_folds(rows, cols, idx, 20)
+        refit = {}
+        for opt in model["tree_calibration"]["options"]:
+            make = lambda f=opt["factor"]: CalibratedLinear(signs, tree_idx, f)
+            refit[opt["id"]] = {"factor": opt["factor"],
+                                "in_sample": metrics(yo, make().fit(Xo, yo).predict(Xo)),
+                                "block_cv_600m": metrics(yo, oof_predictions(make, Xo, yo, folds))}
+        report["calibration_with_refit"] = refit
+        print(f"[e2] calibration with refit of other coefficients: {refit}")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / "e2_validation.json"
