@@ -88,6 +88,40 @@ function offsetsFor(radiusCells: number): [number, number][] {
   return o;
 }
 
+/**
+ * Value of 1 deg C of cooling in each cell: heat weight x (0.15 + exposure), where the heat weight is
+ * 0 at the 20th percentile of the unedited map, 1 at the 95th, capped at 1.5.
+ */
+export function cellWeights(engine: Engine, focus: Focus) {
+  const { L, n, g } = engine;
+  const vulnRaw = new Float32Array(n);
+  for (let i = 0; i < n; i++) vulnRaw[i] = safe(L.n_vulnerable?.[i]);
+  const vulnerableNear = diskSum(engine, vulnRaw, offsetsFor(VULNERABLE_RADIUS_M / g.cellM));
+  const residents = new Float32Array(n), walkers = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    residents[i] = safe(L.pop?.[i]);
+    walkers[i] = safe(L.ped_len_m?.[i]) / 30 + 2 * safe(L.n_shops?.[i]) + 10 * safe(L.n_transit?.[i]) + 20 * safe(L.retail_share?.[i]);
+  }
+  const norm = (a: Float32Array) => {
+    const p = Math.max(percentile(a, 95), 1e-6);
+    return a.map((v) => Math.min(1.5, v / p));
+  };
+  const [rN, wN, vN] = [norm(residents), norm(walkers), norm(vulnerableNear)];
+  const [wr, ww, wv] = FOCUS[focus].w;
+  const exposure = new Float32Array(n);
+  for (let i = 0; i < n; i++) exposure[i] = wr * rN[i] + ww * wN[i] + wv * vN[i];
+
+  // Weight of cooling at each cell: hotter + more exposed = more valuable.
+  const base = engine.displayBase;
+  const p20 = percentile(base, 20), p95 = percentile(base, 95);
+  const w = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const h = Math.min(1.5, Math.max(0, (safe(base[i]) - p20) / Math.max(p95 - p20, 1e-6)));
+    w[i] = h * (0.15 + exposure[i]);
+  }
+  return { w, exposure, vulnerableNear };
+}
+
 export function computeScores(engine: Engine, focus: Focus): Scores {
   const { L, n, g } = engine;
   const m = engine.model!;
@@ -106,31 +140,8 @@ export function computeScores(engine: Engine, focus: Focus): Scores {
     capacity[i] = Math.max(0, cap);
   }
 
-  // --- exposure
-  const vulnRaw = new Float32Array(n);
-  for (let i = 0; i < n; i++) vulnRaw[i] = safe(L.n_vulnerable?.[i]);
-  const vulnerableNear = diskSum(engine, vulnRaw, offsetsFor(VULNERABLE_RADIUS_M / g.cellM));
-  const residents = new Float32Array(n), walkers = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    residents[i] = safe(L.pop?.[i]);
-    walkers[i] = safe(L.ped_len_m?.[i]) / 30 + 2 * safe(L.n_shops?.[i]) + 10 * safe(L.n_transit?.[i]) + 20 * safe(L.retail_share?.[i]);
-  }
-  const norm = (a: Float32Array) => {
-    const p = Math.max(percentile(a, 95), 1e-6);
-    return a.map((v) => Math.min(1.5, v / p));
-  };
-  const [rN, wN, vN] = [norm(residents), norm(walkers), norm(vulnerableNear)];
-  const [wr, ww, wv] = FOCUS[focus].w;
-  const exposure = new Float32Array(n);
-  for (let i = 0; i < n; i++) exposure[i] = wr * rN[i] + ww * wN[i] + wv * vN[i];
-
-  // --- weight of cooling at each cell: hotter + more exposed = more valuable
-  const p20 = percentile(engine.displayBase, 20), p95 = percentile(engine.displayBase, 95);
-  const w = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const h = Math.min(1.5, Math.max(0, (safe(engine.displayBase[i]) - p20) / Math.max(p95 - p20, 1e-6)));
-    w[i] = h * (0.15 + exposure[i]);
-  }
+  // --- value of cooling in each cell (heat x exposure)
+  const { w, exposure, vulnerableNear } = cellWeights(engine, focus);
 
   // --- how one tree's canopy spreads into the neighbourhood features (in-grid disk means)
   const ones = new Float32Array(n).fill(1);
