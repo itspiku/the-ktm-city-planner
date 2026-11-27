@@ -3,6 +3,7 @@
 What this adds to the checks in 07
   1. Full error metrics (R2, RMSE, MAE, bias) for the three candidate models under spatial block CV
      (600 m and 1.2 km blocks), at the 30 m grid and at ~90 m (close to Landsat's ~100 m thermal pixel).
+  2. Repeated block hold-out: 20% of 600 m blocks are never seen in training; repeated with 20 random draws.
 
 Run:  .venv/Scripts/python pipeline/08_validate.py
 Out:  research/results/e2_validation.json
@@ -19,6 +20,8 @@ from common import PROCESSED_DIR, ROOT
 tm = importlib.import_module("07_train_models")
 
 OUT_DIR = ROOT / "research" / "results"
+HOLDOUT_SHARE = 0.2
+HOLDOUT_REPEATS = 20
 
 
 def metrics(y: np.ndarray, p: np.ndarray) -> dict:
@@ -48,6 +51,11 @@ def oof_predictions(make, X, y, folds):
     return oof
 
 
+def block_ids(rows, cols, idx, block_cells):
+    r, c = np.divmod(idx, cols)
+    return (r // block_cells) * 10000 + (c // block_cells)
+
+
 def main() -> None:
     grid = json.loads((PROCESSED_DIR / "grid.json").read_text(encoding="utf-8"))
     meta, layers = grid["meta"], grid["layers"]
@@ -60,6 +68,7 @@ def main() -> None:
     ok = np.isfinite(y)
     idx = np.flatnonzero(ok)
     Xo, yo = X[ok], y[ok]
+    rng = np.random.default_rng(7)
     report: dict = {"features": feats, "n_cells": int(ok.sum())}
     print(f"[e2] {ok.sum():,} cells with LST, {len(feats)} features")
 
@@ -80,6 +89,25 @@ def main() -> None:
         p = oof_predictions(make, X90[ok90], y90[ok90], folds90)
         cv[name]["90m_cells_600m_blocks"] = metrics(y90[ok90], p)
     report["block_cv"] = cv
+
+    # 2. Repeated block hold-out (20% of 600 m blocks never seen in training).
+    blocks = block_ids(rows, cols, idx, 20)
+    uniq = np.unique(blocks)
+    hold = {name: [] for name in candidates(signs)}
+    for rep in range(HOLDOUT_REPEATS):
+        test_blocks = rng.choice(uniq, max(1, round(HOLDOUT_SHARE * len(uniq))), replace=False)
+        te = np.isin(blocks, test_blocks)
+        for name, make in candidates(signs).items():
+            p = make().fit(Xo[~te], yo[~te]).predict(Xo[te])
+            hold[name].append(metrics(yo[te], p))
+    report["block_holdout"] = {
+        "design": f"{HOLDOUT_REPEATS} random draws, {HOLDOUT_SHARE:.0%} of {len(uniq)} blocks of 600 m held out each time",
+        **{name: {k: {"mean": round(float(np.mean([m[k] for m in ms])), 3),
+                      "sd": round(float(np.std([m[k] for m in ms])), 3)}
+                  for k in ("r2", "rmse_c", "mae_c", "bias_c")}
+           for name, ms in hold.items()},
+    }
+    print(f"[e2] hold-out signed_linear: {report['block_holdout']['signed_linear']}")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / "e2_validation.json"
