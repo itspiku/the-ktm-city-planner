@@ -87,6 +87,36 @@ All are significant (p = 0.005).
 - **The exact "hottest 10%" cells do depend on it** (only ~43% overlap). June is the odd month out.
 - Per-scene anomalies give a slightly cleaner target: MAE 0.78 instead of 0.92 °C.
 
+### What drives surface heat? (RQ1, `m_ablation.json`, `m_importance.json`)
+
+| Feature group | R² of the group alone | R² lost when dropped | Error added when scrambled (MAE) |
+|---|---|---|---|
+| Tree canopy (cell + 100/300/600 m) | **0.26** | −0.035 | **+0.10 °C** |
+| Terrain (elevation, slope, aspect) | 0.19 | −0.023 | +0.06 |
+| Water (cover + distance) | — | −0.024 | +0.05 |
+| All neighbourhood means | 0.28 | −0.029 | +0.11 |
+| Buildings, roads | — | ≈0 | ≈0 |
+| Grass, built-up, bare ground, brightness | — | 0 | 0 |
+
+Full model: R² 0.30. "—" means the group alone explains nothing (R² ≤ 0).
+
+- **Trees nearby are the main driver the model can see.** Tree canopy alone gets close to the full model.
+- **Terrain and water come next.** Higher and steeper ground is cooler, and so is ground near water.
+- **Buildings, roads and paving add almost nothing once trees are known.** In this data, "built-up" is largely the absence of trees.
+
+### Model robustness (`m_ridge.json`, `m_cv_design.json`, `m_reverse_time.json`)
+
+| Check | Result |
+|---|---|
+| Ridge penalty from 0.01 to 100 | R² 0.30 and the same tree coefficients every time. The penalty choice doesn't matter |
+| **Random folds vs 600 m blocks** | Linear: R² 0.37 vs 0.30. **Gradient boosting: 0.51 vs 0.35** |
+| Spatial blocks 150 → 1,200 m (linear) | R² 0.36 → 0.30 (bigger blocks are stricter; 900–1,200 m are noisy, with only 12–20 blocks) |
+| Reverse time: fit 2022–25, predict 2014–17 | R² 0.18 on held-out blocks, vs 0.35 going forwards |
+| Cells with few clear satellite views | Not needed: every cell has 40–53 clear views |
+
+- **Random cross-validation would have overstated accuracy**, most of all for gradient boosting, which "memorises" neighbouring cells. This supports using spatial blocks and the simpler model.
+- **Today's features predict today better than the past.** The city changed between 2014–17 and now, so present-day buildings and land cover fit the recent period best.
+
 ---
 
 ## E3: What does one intervention do? (150 sampled eligible sites each)
