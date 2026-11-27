@@ -212,4 +212,24 @@ What this shows:
 5. **The biggest source of instability is the heat map itself.** Building the summer map a slightly different way (March–May, or per-scene anomalies) leaves only 15–24% of the exact plan cells in common, and still only 29–44% at the 300 m block level. The 30 m heat map is noisy because the satellite really sees ~100 m and cloud gaps differ from cell to cell. **For the paper:**
    - Present recommendations as **areas, not exact cells**.
    - Consider a **consensus plan**: weight by the average of several heat maps, or keep only the sites that appear in most variants.
-   - **Not yet tested:** whether the E4 strategy ranking also holds when plans are made with these other heat maps. This is a good next experiment.
+   - The *strategy* conclusion does **not** depend on the heat map (see E6 below). Only the exact *locations* do.
+
+---
+
+## E6: Does the strategy ranking hold under other heat maps? (1,000 trees)
+
+Score relative to temperature-first, for plans made **and** scored with the same heat map:
+
+| Heat map | Random (3 seeds) | Heat × exposure | Model, static |
+|---|---|---|---|
+| Main (March–June median) | 0.64 | 1.48 | **1.56** |
+| March–May median | 0.60 | 1.25 | **1.43** |
+| March–June, per-scene anomalies | 0.60 | 1.25 | **1.35** |
+| March–May, per-scene anomalies | 0.60 | 1.23 | **1.34** |
+
+**Yes, it holds.** Under every heat map the order is the same:
+- the model-based plan is best;
+- heat × exposure comes next;
+- temperature-first beats only random.
+
+The model's edge over heat × exposure is **larger** with the alternative maps (+8–15%) than with the main one (+6%). Scored on the main map instead, plans made with the other maps keep almost all of their advantage (1.49–1.55×).
