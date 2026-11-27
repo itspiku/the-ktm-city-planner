@@ -31,8 +31,36 @@
   color: var(--fg);
 }
 
+/* Dark "heat mode": frosted dark glass so the red/blue heat colours glow. */
+.app.theme-dark {
+  --fg: #e6edf3;
+  --sub: #a8b3bf;
+  --muted: #8b949e;
+  --panel: rgba(13, 17, 23, 0.78);
+  --panel-solid: rgba(13, 17, 23, 0.92);
+  --line: #30363d;
+  --line-soft: #21262d;
+  --btn: #21262d;
+  --btn-hover: #30363d;
+  --stat: rgba(255, 255, 255, 0.05);
+  --active-bg: #e6edf3;
+  --active-fg: #0d1117;
+  --tool-active: rgba(46, 160, 67, 0.28);
+  --accent: #2ea043;
+  --accent-hover: #3fb950;
+  --cool: #79c0ff;
+  --hot: #ff7b72;
+  --warn-bg: #3a2f0b;
+  --warn-border: #9e6a03;
+  --code-bg: #161b22;
+  --input-bg: #0d1117;
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  --tip-bg: #e6edf3;
+  --tip-fg: #0d1117;
+}
+
 * { box-sizing: border-box; }
-html, body, #root { margin: 0; height: 100%; }
+html, body, #root { margin: 0; height: 100%; background: #0b0f14; }
 
 .app { position: relative; height: 100%; overflow: hidden; }
 .map { position: absolute; inset: 0; }
@@ -179,6 +207,15 @@ html, body, #root { margin: 0; height: 100%; }
   margin-bottom: 10px;
 }
 .card h3 { font-size: 14px; margin: 0 0 6px; }
+
+/* ---------- map controls follow the theme ---------- */
+.theme-dark .maplibregl-ctrl-group { background: var(--panel-solid); box-shadow: var(--shadow); }
+.theme-dark .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
+.theme-dark .maplibregl-ctrl button .maplibregl-ctrl-icon { filter: invert(0.9); }
+.theme-dark .maplibregl-ctrl-attrib { background: rgba(13, 17, 23, 0.7); color: var(--sub); }
+.theme-dark .maplibregl-ctrl-attrib a { color: var(--sub); }
+.theme-dark .maplibregl-ctrl-attrib-button { filter: invert(0.9); }
+.theme-dark .maplibregl-ctrl-scale { background: rgba(13, 17, 23, 0.6); color: var(--sub); border-color: var(--sub); }
 
 /* ---------- controls ---------- */
 button {
