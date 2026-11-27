@@ -4,6 +4,7 @@ Each experiment is a subcommand and writes research/results/m_<name>.json:
   ablation    drop one group of features at a time (and fit each group alone); change in block-CV accuracy
   importance  permutation importance of each feature group on held-out blocks (how much worse when scrambled)
   ridge       strength of the ridge penalty in the constrained linear model; accuracy and the tree coefficients
+  cv_design   random (non-spatial) folds vs spatial blocks of 150 m to 1.8 km: how optimistic each design is
 
 All accuracy numbers use 5-fold spatial block cross-validation with 600 m blocks unless stated otherwise.
 
@@ -140,6 +141,29 @@ def ridge(D) -> dict:
                            "tree_c_per_10pp_everywhere": round(tree_c_per_10pp, 3)}
         print(f"  alpha {alpha:<6} R2 {m['r2']:.3f} MAE {m['mae_c']:.3f}  nonzero {out[str(alpha)]['nonzero_coefficients']}"
               f"  trees {tree_c_per_10pp:+.3f} C/10pp")
+    return out
+
+
+@experiment
+def cv_design(D) -> dict:
+    """Random K-fold lets neighbouring 30 m cells (which share one ~100 m thermal pixel) sit on both sides of
+    the split, so it should look too good (Roberts et al. 2017). Bigger blocks remove that leak."""
+    rng = np.random.default_rng(3)
+    Xo, yo = D.X[D.ok], D.y[D.ok]
+    models = {"signed_linear": lambda: tm.SignedLinear(D.signs), "gbm_depth3": lambda: tm.make_gbm(D.signs, depth=3)}
+    designs = {"random_folds": rng.integers(0, tm.FOLDS, len(yo))}
+    # Stops at 1.2 km: the area is ~3.4 x 4.0 km, so bigger blocks leave too few (or empty) folds.
+    n_blocks = {}
+    for m in (150, 300, 600, 900, 1200):
+        designs[f"blocks_{m}m"] = tm.block_folds(D.rows, D.cols, D.idx, m // 30)
+        r, c = np.divmod(D.idx, D.cols)
+        n_blocks[f"blocks_{m}m"] = int(len(np.unique((r // (m // 30)) * 10000 + c // (m // 30))))
+    out = {"number_of_blocks": n_blocks}
+    for name, make in models.items():
+        out[name] = {}
+        for d, folds in designs.items():
+            out[name][d] = e2.metrics(yo, e2.oof_predictions(make, Xo, yo, folds))
+            print(f"  {name:<14} {d:<14} R2 {out[name][d]['r2']:.3f} MAE {out[name][d]['mae_c']:.3f}")
     return out
 
 
