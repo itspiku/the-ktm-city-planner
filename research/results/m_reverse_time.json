@@ -1,0 +1,41 @@
+{
+ "late_map_as_prediction_of_early": {
+  "r2": 0.51,
+  "rmse_c": 0.924,
+  "mae_c": 0.713,
+  "bias_c": -0.0,
+  "n": 15276
+ },
+ "signed_linear": {
+  "time_only_all_cells": {
+   "r2": 0.229,
+   "rmse_c": 1.159,
+   "mae_c": 0.923,
+   "bias_c": -0.0,
+   "n": 15276
+  },
+  "space_and_time_600m_blocks": {
+   "r2": 0.176,
+   "rmse_c": 1.198,
+   "mae_c": 0.954,
+   "bias_c": 0.001,
+   "n": 15276
+  }
+ },
+ "gbm_depth3": {
+  "time_only_all_cells": {
+   "r2": 0.346,
+   "rmse_c": 1.068,
+   "mae_c": 0.841,
+   "bias_c": 0.003,
+   "n": 15276
+  },
+  "space_and_time_600m_blocks": {
+   "r2": 0.211,
+   "rmse_c": 1.172,
+   "mae_c": 0.923,
+   "bias_c": -0.008,
+   "n": 15276
+  }
+ }
+}
