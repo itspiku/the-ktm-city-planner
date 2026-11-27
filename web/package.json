@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "experiments": "tsx experiments/run.ts",
-    "typecheck:experiments": "tsc --noEmit -p experiments"
+    "typecheck:experiments": "tsc --noEmit -p experiments",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@turf/turf": "^7.4.0",
