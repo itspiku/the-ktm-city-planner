@@ -5,11 +5,13 @@
  *       eligible sites, under each tree-effect option.
  *   E4  Allocation strategies with the same tree budget (100 ... 5,000): random, temperature-first,
  *       heat x exposure ranking (no model), model-based static ranking (the app), model-based iterative.
+ *   E5  Stability: how much the recommended sites change with the tree effect, the planning focus and the
+ *       heat weighting (Jaccard overlap, Spearman rank correlation).
  *
  * All cooling numbers are MODELLED changes in summer surface temperature (Landsat LST), not measurements.
  *
  * Run (from web/):  npm run experiments
- * Out:              research/results/e3_*, e4_*, maps/*.csv
+ * Out:              research/results/e3_*, e4_*, e5_*, maps/*.csv
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
@@ -97,6 +99,33 @@ const quantile = (a: number[], q: number) => {
   const s = a.slice().sort((x, y) => x - y);
   return s.length ? s[Math.min(s.length - 1, Math.round(q * (s.length - 1)))] : NaN;
 };
+function jaccard(a: Set<number>, b: Set<number>) {
+  let inter = 0;
+  for (const x of a) if (b.has(x)) inter++;
+  const uni = a.size + b.size - inter;
+  return uni ? inter / uni : 1;
+}
+function ranks(v: number[]) {
+  const idx = v.map((x, i) => [x, i] as const).sort((p, q) => p[0] - q[0]);
+  const r = new Array<number>(v.length);
+  for (let k = 0; k < idx.length; ) {
+    let j = k;
+    while (j + 1 < idx.length && idx[j + 1][0] === idx[k][0]) j++;
+    for (let m = k; m <= j; m++) r[idx[m][1]] = (k + j) / 2;
+    k = j + 1;
+  }
+  return r;
+}
+function spearman(a: number[], b: number[]) {
+  const ra = ranks(a), rb = ranks(b), ma = mean(ra), mb = mean(rb);
+  let num = 0, da = 0, db = 0;
+  for (let i = 0; i < ra.length; i++) {
+    num += (ra[i] - ma) * (rb[i] - mb);
+    da += (ra[i] - ma) ** 2;
+    db += (rb[i] - mb) ** 2;
+  }
+  return num / Math.sqrt(da * db);
+}
 function writeCsv(name: string, rows: Record<string, unknown>[]) {
   if (!rows.length) return;
   const cols = Object.keys(rows[0]);
@@ -367,5 +396,47 @@ writeJson("e4_strategies.json", {
   summary: e4Summary,
 });
 console.table(e4Summary.filter((r) => r.budget === 1000).map((r) => ({ strategy: r.strategy, trees: r.trees_planted, J: r.objective_balanced, vsTemp: r.vs_temperature_first, J_p75: r.objective_balanced_p75, resDeg: r.resident_degC, T: r.planted_mean_temp_C })));
+
+// ================================================================================== E5 stability
+log("E5: stability");
+const variants: { id: string; set: Setting }[] = [
+  { id: "default", set: DEFAULT },
+  { id: "tree_model_only", set: { ...DEFAULT, tree: "model" } },
+  { id: "tree_observed", set: { ...DEFAULT, tree: "observed" } },
+  { id: "focus_residents", set: { ...DEFAULT, focus: "residents" } },
+  { id: "focus_walkers", set: { ...DEFAULT, focus: "walkers" } },
+  { id: "focus_vulnerable", set: { ...DEFAULT, focus: "vulnerable" } },
+  { id: "heat_p75", set: { ...DEFAULT, heat: "p75" } },
+];
+const candidates = [...Array(n).keys()].filter((i) => cap0[i] > 0);
+const topK = Math.round(candidates.length * 0.1);
+const info: Record<string, { benefit: number[]; top: Set<number>; plan: Set<number>; metrics: ReturnType<typeof evaluate> }> = {};
+for (const v of variants) {
+  useTreeEffect(v.set.tree);
+  const sc = computeScores(engine, v.set.focus, { heat: v.set.heat });
+  const benefit = candidates.map((i) => sc.benefit[i]);
+  const top = new Set(candidates.slice().sort((a, b) => sc.benefit[b] - sc.benefit[a]).slice(0, topK));
+  const metrics = runStrategy("model_static", 1000, v.set);
+  info[v.id] = { benefit, top, plan: new Set(plantedPerCell().keys()), metrics };
+}
+engine.restore(CP);
+const stability = variants.map((v) => ({
+  variant: v.id,
+  ...v.set,
+  jaccard_top10pct_vs_default: round(jaccard(info[v.id].top, info.default.top), 3),
+  jaccard_1000_tree_plan_vs_default: round(jaccard(info[v.id].plan, info.default.plan), 3),
+  spearman_benefit_vs_default: round(spearman(info[v.id].benefit, info.default.benefit), 3),
+  planted_mean_temp_C: info[v.id].metrics.planted_mean_temp_C,
+  share_trees_near_school_clinic: info[v.id].metrics.share_trees_near_school_clinic,
+  residents_cooled_ge_0_05C: info[v.id].metrics.residents_cooled_ge_0_05C,
+}));
+console.table(stability.map((s) => ({ variant: s.variant, top10: s.jaccard_top10pct_vs_default, plan: s.jaccard_1000_tree_plan_vs_default, rho: s.spearman_benefit_vs_default })));
+
+writeJson("e5_stability.json", {
+  base_setting: DEFAULT,
+  candidates_with_capacity: candidates.length,
+  top10pct_size: topK,
+  variants: stability,
+});
 
 log("done");
