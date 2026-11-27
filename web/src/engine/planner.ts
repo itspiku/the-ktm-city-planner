@@ -20,6 +20,14 @@ import { slope } from "./model";
 /** Schools/clinics this close to a tree site count as "near" (dense core: keep it tight). */
 export const VULNERABLE_RADIUS_M = 75;
 
+/**
+ * Planner assumptions, in one place so experiments can vary them (the app uses these defaults).
+ *   vulnerableRadiusM  schools/clinics this close to a cell count as "near"
+ *   heritageCapacity   share of the normal planting room allowed in heritage zones
+ *   exposureFloor      value of cooling where nobody is counted (keeps empty hot ground from scoring zero)
+ */
+export const PLANNER = { vulnerableRadiusM: VULNERABLE_RADIUS_M, heritageCapacity: 0.5, exposureFloor: 0.15 };
+
 export type Focus = "balanced" | "residents" | "walkers" | "vulnerable";
 
 export const FOCUS: Record<Focus, { label: string; w: [number, number, number] }> = {
@@ -98,7 +106,7 @@ export type ScoreOptions = {
 };
 
 /**
- * Value of 1 deg C of cooling in each cell: heat weight x (0.15 + exposure).
+ * Value of 1 deg C of cooling in each cell: heat weight x (exposure floor + exposure).
  *   ramp: 0 at the 20th percentile of the unedited map, 1 at the 95th, capped at 1.5
  *   p75:  max(T - 75th percentile, 0) in deg C
  */
@@ -106,7 +114,7 @@ export function cellWeights(engine: Engine, focus: Focus, opts: ScoreOptions = {
   const { L, n, g } = engine;
   const vulnRaw = new Float32Array(n);
   for (let i = 0; i < n; i++) vulnRaw[i] = safe(L.n_vulnerable?.[i]);
-  const vulnerableNear = diskSum(engine, vulnRaw, offsetsFor(VULNERABLE_RADIUS_M / g.cellM));
+  const vulnerableNear = diskSum(engine, vulnRaw, offsetsFor(PLANNER.vulnerableRadiusM / g.cellM));
   const residents = new Float32Array(n), walkers = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     residents[i] = safe(L.pop?.[i]);
@@ -127,12 +135,12 @@ export function cellWeights(engine: Engine, focus: Focus, opts: ScoreOptions = {
   const w = new Float32Array(n);
   if (opts.heat === "p75") {
     const p75 = percentile(base, 75);
-    for (let i = 0; i < n; i++) w[i] = Math.max(0, safe(temp[i]) - p75) * (0.15 + exposure[i]);
+    for (let i = 0; i < n; i++) w[i] = Math.max(0, safe(temp[i]) - p75) * (PLANNER.exposureFloor + exposure[i]);
   } else {
     const p20 = percentile(base, 20), p95 = percentile(base, 95);
     for (let i = 0; i < n; i++) {
       const h = Math.min(1.5, Math.max(0, (safe(temp[i]) - p20) / Math.max(p95 - p20, 1e-6)));
-      w[i] = h * (0.15 + exposure[i]);
+      w[i] = h * (PLANNER.exposureFloor + exposure[i]);
     }
   }
   return { w, exposure, vulnerableNear };
@@ -152,7 +160,7 @@ export function computeScores(engine: Engine, focus: Focus, opts: ScoreOptions =
     const open = (safe(L.bare_frac[i]) + 0.7 * safe(L.green_low_frac[i]) + 0.5 * safe(L.parking_share?.[i]) + 0.2 * paved) * cellA;
     const street = (safe(L.wide_road_len_m?.[i]) / 8) * 2 * 0.5 * TREE_CANOPY_M2;
     let cap = Math.floor(Math.min(room, open + street) / TREE_CANOPY_M2);
-    if (safe(L.heritage?.[i]) > 0) cap = Math.floor(cap * 0.5);
+    if (safe(L.heritage?.[i]) > 0) cap = Math.floor(cap * PLANNER.heritageCapacity);
     capacity[i] = Math.max(0, cap);
   }
 
