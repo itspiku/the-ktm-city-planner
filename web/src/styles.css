@@ -13,24 +13,162 @@ html, body, #root { margin: 0; height: 100%; }
 .app { position: relative; height: 100%; overflow: hidden; }
 .map { position: absolute; inset: 0; }
 
-.panel {
+/* ---------- floating chrome: kept slim so the map gets the space ---------- */
+.glass {
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 10px;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Top bar: title, view switch and legend in one strip. */
+.topbar {
   position: absolute;
-  top: 12px;
-  max-height: calc(100% - 24px);
+  top: 8px;
+  left: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  max-width: calc(100% - 140px);
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 10px;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.15);
+  z-index: 3;
+}
+.brand { white-space: nowrap; font-size: 14px; }
+.segmented.compact button { flex: none; padding: 3px 9px; font-size: 12px; }
+.topbar .legend { margin: 0; width: 170px; }
+.topbar .legend-title { display: none; }
+.topbar .legend-bar { height: 7px; }
+.topbar .legend-ticks { font-size: 10px; margin-top: 1px; }
+.status { position: absolute; top: 52px; left: 64px; margin: 0; z-index: 3; }
+
+/* Left: icon toolbar; labels appear on hover/focus only. */
+.toolbar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 10px;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.15);
+  z-index: 3;
+}
+.toolbar hr { width: 70%; border: 0; border-top: 1px solid var(--line); margin: 3px auto; }
+.tbtn {
+  position: relative;
+  width: 40px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tbtn .icon { font-size: 18px; line-height: 1; }
+.tbtn.active { background: #dff3ea; border-color: var(--accent); }
+.tbtn .tlabel {
+  position: absolute;
+  left: 46px;
+  white-space: nowrap;
+  background: #1f2328;
+  color: #fff;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+}
+.tbtn:hover .tlabel, .tbtn:focus-visible .tlabel { opacity: 1; }
+
+/* Layers / About popover next to the toolbar. */
+.popover {
+  position: absolute;
+  left: 62px;
+  top: 52px;
+  width: 300px;
+  max-height: calc(100% - 140px);
   overflow-y: auto;
-  padding: 14px 16px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  font-size: 13px;
+  z-index: 4;
+}
+.popover h3 { font-size: 14px; margin: 0 24px 6px 0; }
+.popover .close { position: absolute; top: 6px; right: 6px; padding: 0 7px; border: 0; background: transparent; font-size: 18px; }
+.popover .honesty { margin: 0; border: 0; padding: 0; }
+
+/* Bottom pill with the active tool's hint and Finish / Clear / Done. */
+.hintbar {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(640px, calc(100% - 140px));
+  padding: 6px 8px 6px 12px;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 999px;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.2);
+  z-index: 3;
+}
+.hintbar > span { flex: 1; }
+.hintbar button { padding: 3px 10px; font-size: 12px; border-radius: 999px; }
+
+/* Right: one tabbed sheet that folds down to just its tab strip. */
+.sheet {
+  position: absolute;
+  top: 8px;
+  right: 50px;
+  width: 310px;
+  max-height: min(calc(100% - 16px), 62vh);
+  display: flex;
+  flex-direction: column;
   background: rgba(255, 255, 255, 0.96);
   border-radius: 10px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-  font-size: 14px;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.15);
+  font-size: 13px;
+  z-index: 3;
 }
-.panel.left { left: 12px; width: 290px; }
-.panel.right { right: 56px; width: 340px; padding: 10px; background: transparent; box-shadow: none; }
-.panel.right:empty { display: none; }
+.sheet:not(.open) { width: auto; }
+.tabs { display: flex; gap: 2px; padding: 4px; border-bottom: 1px solid transparent; }
+.sheet.open .tabs { border-bottom-color: var(--line); }
+.tabs button { border: 0; background: transparent; padding: 4px 7px; font-size: 12px; white-space: nowrap; }
+.tabs button.active { background: #1f2328; color: #fff; }
+.tabs .fold { margin-left: auto; font-size: 16px; padding: 0 8px; }
+.badge { margin-left: 3px; background: var(--accent); color: #fff; border-radius: 999px; padding: 0 5px; font-size: 10px; }
+.sheet:not(.open) .tab-label { display: none; }
+.sheet-body { overflow-y: auto; padding: 8px 10px 10px; }
+.sheet .card { box-shadow: none; background: transparent; padding: 0; margin: 0 0 10px; border-radius: 0; }
+.sheet .card + .card { border-top: 1px solid var(--line); padding-top: 10px; }
 
-.panel h1 { font-size: 18px; margin: 0 0 2px; }
-.panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; margin: 14px 0 6px; color: #57606a; }
-.card h3 { font-size: 15px; margin: 0 0 8px; }
+.card h3 { font-size: 14px; margin: 0 0 6px; }
+
+/* Medium screens: drop the title so the top bar never runs under the open sheet. */
+@media (max-width: 1150px) {
+  .brand { display: none; }
+  .topbar .legend { width: 130px; }
+}
+
+@media (max-width: 760px) {
+  .topbar { left: 56px; right: 52px; max-width: none; flex-wrap: wrap; }
+  .topbar .legend { width: 120px; }
+  .sheet { top: auto; bottom: 8px; right: 8px; left: 56px; width: auto; max-height: 55%; }
+  .sheet:not(.open) { left: auto; }
+  .hintbar { bottom: 64px; left: 56px; right: 8px; transform: none; max-width: none; }
+  .popover { left: 56px; right: 8px; width: auto; }
+}
 
 .card {
   background: rgba(255, 255, 255, 0.97);
@@ -54,11 +192,6 @@ button:disabled { opacity: 0.45; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button.primary:hover:not(:disabled) { background: #095c42; }
 
-.tools { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-.tool { display: flex; align-items: center; gap: 6px; text-align: left; padding: 6px 8px; }
-.tool .icon { font-size: 16px; }
-.tool.active { background: #dff3ea; border-color: var(--accent); font-weight: 600; }
-.hint { background: #f6f8fa; border-radius: 6px; padding: 6px 8px; margin: 8px 0; color: #444; }
 .row { display: flex; gap: 6px; margin: 6px 0; }
 
 .segmented { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
@@ -103,7 +236,7 @@ button.primary:hover:not(:disabled) { background: #095c42; }
 
 .toast {
   position: absolute;
-  bottom: 24px;
+  bottom: 76px;
   left: 50%;
   transform: translateX(-50%);
   background: #1f2328;
