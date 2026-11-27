@@ -7,6 +7,7 @@ What this adds to the checks in 07
   3. Temporal transfer: fit on 2014-17 summer LST, test on 2022-25 summer LST (spatial anomalies, since the
      two periods had different weather), both on all cells and on held-out blocks (space + time).
   4. Spatial autocorrelation of residuals (Moran's I at 30, 90, 300 and 600 m lags, permutation p-values).
+  5. Cost of the tree-effect calibration: fit of the exported (calibrated) model vs the uncalibrated one.
 
 Run:  .venv/Scripts/python pipeline/08_validate.py
 Out:  research/results/e2_validation.json
@@ -192,6 +193,23 @@ def main() -> None:
         "residuals_in_sample": [morans_i(res_in, rows, cols, L, rng, 0) for L in MORAN_LAGS_CELLS],
     }
     print(f"[e2] Moran's I OOF residuals: {report['residual_morans_i']['residuals_out_of_fold_600m']}")
+
+    # 5. Cost of the tree calibration on the fit (exported coefficients vs uncalibrated fit).
+    model = json.loads((PROCESSED_DIR / "model.json").read_text(encoding="utf-8"))
+    if model.get("features") == feats:
+        mu, sd = np.array(model["mean"]), np.array(model["std"])
+        tree_idx = [k for k, f in enumerate(feats) if f in set(model.get("tree_features", []))]
+        coef0 = np.array(model["coef"])
+        applied = model["tree_calibration"]["applied_factor"]
+        Z = (np.where(np.isnan(Xo), mu, Xo) - mu) / sd
+        calib = {}
+        for opt in model["tree_calibration"]["options"]:
+            c = coef0.copy()
+            c[tree_idx] *= opt["factor"] / applied
+            calib[opt["id"]] = {"factor": opt["factor"], **metrics(yo, model["intercept"] + Z @ c)}
+        report["calibration_cost_in_sample"] = calib
+        print(f"[e2] calibration cost: {calib}")
+
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / "e2_validation.json"
