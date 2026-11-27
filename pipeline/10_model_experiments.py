@@ -7,6 +7,7 @@ Each experiment is a subcommand and writes research/results/m_<name>.json:
   cv_design   random (non-spatial) folds vs spatial blocks of 150 m to 1.2 km: how optimistic each design is
   reverse_time  fit on 2022-25 summer LST, predict 2014-17 (the opposite direction to E2's temporal test)
   coefficients  readable coefficient table of the app model (effect per sd and per unit, sign rule, calibration)
+  residuals   out-of-fold errors on a map (maps/residuals.csv) and broken down by land cover and temperature
 
 All accuracy numbers use 5-fold spatial block cross-validation with 600 m blocks unless stated otherwise.
 
@@ -209,6 +210,32 @@ def coefficients(D) -> dict:
         print(f"  {r['label']:<28} {r['c_per_sd']:+.3f} C per sd   ({r['sign_rule']})")
     return {"intercept_c": model["intercept"], "tree_calibration_factor": model["tree_calibration"]["applied_factor"],
             "coefficients": rows}
+
+
+@experiment
+def residuals(D) -> dict:
+    """Where the model is wrong: out-of-fold residuals (prediction - observed) from 600 m block CV."""
+    folds = tm.block_folds(D.rows, D.cols, D.idx, 20)
+    Xo, yo = D.X[D.ok], D.y[D.ok]
+    res = e2.oof_predictions(lambda: tm.SignedLinear(D.signs), Xo, yo, folds) - yo
+    lay = {k: tm.arr(D.layers, k, D.n)[D.ok] for k in ("tree_frac", "built_frac", "water_frac", "green_low_frac", "bare_frac")}
+    dominant = np.array(["tree", "built", "water", "grass", "bare"])[np.argmax(np.column_stack(list(lay.values())), axis=1)]
+    by_cover = {c: {"cells": int((dominant == c).sum()), "bias_c": round(float(res[dominant == c].mean()), 3),
+                    "mae_c": round(float(np.abs(res[dominant == c]).mean()), 3)}
+                for c in np.unique(dominant)}
+    q = np.quantile(yo, [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1])
+    by_temp = {}
+    for a, b in zip(q[:-1], q[1:]):
+        m = (yo >= a) & (yo <= b)
+        by_temp[f"{a:.1f}-{b:.1f} C"] = {"cells": int(m.sum()), "bias_c": round(float(res[m].mean()), 3),
+                                          "mae_c": round(float(np.abs(res[m]).mean()), 3)}
+    r, c = np.divmod(D.idx, D.cols)
+    lines = ["cell,row,col,observed_c,residual_c"] + [
+        f"{i},{ri},{ci},{o:.2f},{e:.3f}" for i, ri, ci, o, e in zip(D.idx, r, c, yo, res)]
+    (OUT_DIR / "maps" / "residuals.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    for k, v in {**by_cover, **by_temp}.items():
+        print(f"  {k:<14} n {v['cells']:>5}  bias {v['bias_c']:+.2f}  MAE {v['mae_c']:.2f}")
+    return {"by_dominant_cover": by_cover, "by_observed_temperature": by_temp, "map": "maps/residuals.csv"}
 
 
 def main() -> None:
