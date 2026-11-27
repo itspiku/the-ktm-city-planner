@@ -233,3 +233,35 @@ Score relative to temperature-first, for plans made **and** scored with the same
 - temperature-first beats only random.
 
 The model's edge over heat × exposure is **larger** with the alternative maps (+8–15%) than with the main one (+6%). Scored on the main map instead, plans made with the other maps keep almost all of their advantage (1.49–1.55×).
+
+---
+
+## Data quality (`data_quality.json`)
+All checks pass:
+- every raster is in UTM 45N, and the grid matches the LST raster exactly;
+- no layer has missing values;
+- all shares are in 0–1, and land-cover shares sum to ≤ 1.0001;
+- LST ranges from 26.9 to 38.1 °C;
+- all 45,285 buildings and the other map layers are valid shapes (3 duplicate buildings).
+
+## Where the model is wrong (`m_residuals.json`, `maps/residuals.csv`)
+
+| Observed temperature | Bias (prediction − observed) | MAE |
+|---|---|---|
+| Coolest 10% (26.9–32.2 °C) | +1.41 °C | 1.54 °C |
+| Middle 50% (33.1–34.8 °C) | −0.30 to +0.40 | 0.42–0.56 |
+| Hottest 10% (35.5–38.1 °C) | −1.88 °C | 1.88 °C |
+
+- **The model squeezes extremes.** It is too warm where it's coolest and too cool where it's hottest.
+- Errors are about the same across land-cover types (MAE 0.78–1.06 °C).
+- The app avoids this bias, because it starts from the **observed** map and models only changes.
+
+## Sensitivity to the planner's own assumptions (`s_planner_assumptions.json`, 1,000 trees)
+
+| Assumption (default) | Values tested | Plan overlap with default |
+|---|---|---|
+| School/clinic radius (75 m) | 50, 100, 150 m | 0.87, 0.88, 0.80 |
+| Heritage planting room (50%) | 0, 25, 100% | 1.00 (heritage cells are never in the top 1,000-tree plan) |
+| Exposure floor (0.15) | 0, 0.5, 1.0 | 0.86, 0.73, **0.48** |
+
+- **The exposure floor matters most.** It decides how much empty hot ground counts compared with places where people are. Report it as a design choice.
