@@ -25,3 +25,15 @@ jobs:
         run: npm run typecheck:experiments
       - name: Engine and planner tests
         run: npm test
+
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install what the tested modules need
+        run: pip install numpy scipy scikit-learn
+      - name: Pipeline tests
+        run: python -m unittest discover pipeline/tests
