@@ -1,0 +1,225 @@
+{
+ "base_setting": {
+  "tree": "consensus",
+  "focus": "balanced",
+  "heat": "ramp"
+ },
+ "candidates_with_capacity": 14282,
+ "top10pct_size": 1428,
+ "variants": [
+  {
+   "variant": "default",
+   "tree": "consensus",
+   "focus": "balanced",
+   "heat": "ramp",
+   "jaccard_top10pct_vs_default": 1,
+   "jaccard_1000_tree_plan_vs_default": 1,
+   "jaccard_1000_tree_plan_150m_blocks": 1,
+   "jaccard_1000_tree_plan_300m_blocks": 1,
+   "spearman_benefit_vs_default": 1,
+   "planted_mean_temp_C": 35.89,
+   "share_trees_near_school_clinic": 0.782,
+   "residents_cooled_ge_0_05C": 134545
+  },
+  {
+   "variant": "tree_model_only",
+   "tree": "model",
+   "focus": "balanced",
+   "heat": "ramp",
+   "jaccard_top10pct_vs_default": 0.971,
+   "jaccard_1000_tree_plan_vs_default": 0.869,
+   "jaccard_1000_tree_plan_150m_blocks": 0.829,
+   "jaccard_1000_tree_plan_300m_blocks": 0.81,
+   "spearman_benefit_vs_default": 1,
+   "planted_mean_temp_C": 35.9,
+   "share_trees_near_school_clinic": 0.784,
+   "residents_cooled_ge_0_05C": 63209
+  },
+  {
+   "variant": "tree_observed",
+   "tree": "observed",
+   "focus": "balanced",
+   "heat": "ramp",
+   "jaccard_top10pct_vs_default": 0.981,
+   "jaccard_1000_tree_plan_vs_default": 0.987,
+   "jaccard_1000_tree_plan_150m_blocks": 1,
+   "jaccard_1000_tree_plan_300m_blocks": 1,
+   "spearman_benefit_vs_default": 1,
+   "planted_mean_temp_C": 35.89,
+   "share_trees_near_school_clinic": 0.776,
+   "residents_cooled_ge_0_05C": 270807
+  },
+  {
+   "variant": "focus_residents",
+   "tree": "consensus",
+   "focus": "residents",
+   "heat": "ramp",
+   "jaccard_top10pct_vs_default": 0.519,
+   "jaccard_1000_tree_plan_vs_default": 0.228,
+   "jaccard_1000_tree_plan_150m_blocks": 0.241,
+   "jaccard_1000_tree_plan_300m_blocks": 0.345,
+   "spearman_benefit_vs_default": 0.979,
+   "planted_mean_temp_C": 36.13,
+   "share_trees_near_school_clinic": 0.421,
+   "residents_cooled_ge_0_05C": 121782
+  },
+  {
+   "variant": "focus_walkers",
+   "tree": "consensus",
+   "focus": "walkers",
+   "heat": "ramp",
+   "jaccard_top10pct_vs_default": 0.584,
+   "jaccard_1000_tree_plan_vs_default": 0.419,
+   "jaccard_1000_tree_plan_150m_blocks": 0.473,
+   "jaccard_1000_tree_plan_300m_blocks": 0.739,
+   "spearman_benefit_vs_default": 0.958,
+   "planted_mean_temp_C": 35.85,
+   "share_trees_near_school_clinic": 0.498,
+   "residents_cooled_ge_0_05C": 154384
+  },
+  {
+   "variant": "focus_vulnerable",
+   "tree": "consensus",
+   "focus": "vulnerable",
+   "heat": "ramp",
+   "jaccard_top10pct_vs_default": 0.502,
+   "jaccard_1000_tree_plan_vs_default": 0.368,
+   "jaccard_1000_tree_plan_150m_blocks": 0.522,
+   "jaccard_1000_tree_plan_300m_blocks": 0.5,
+   "spearman_benefit_vs_default": 0.923,
+   "planted_mean_temp_C": 35.46,
+   "share_trees_near_school_clinic": 0.992,
+   "residents_cooled_ge_0_05C": 94887
+  },
+  {
+   "variant": "heat_p75",
+   "tree": "consensus",
+   "focus": "balanced",
+   "heat": "p75",
+   "jaccard_top10pct_vs_default": 0.47,
+   "jaccard_1000_tree_plan_vs_default": 0.41,
+   "jaccard_1000_tree_plan_150m_blocks": 0.455,
+   "jaccard_1000_tree_plan_300m_blocks": 0.593,
+   "spearman_benefit_vs_default": 0.863,
+   "planted_mean_temp_C": 36.35,
+   "share_trees_near_school_clinic": 0.561,
+   "residents_cooled_ge_0_05C": 120606
+  },
+  {
+   "variant": "heat_map_mar_may",
+   "tree": "consensus",
+   "focus": "balanced",
+   "heat": "ramp",
+   "heatMap": "mar_may",
+   "jaccard_top10pct_vs_default": 0.274,
+   "jaccard_1000_tree_plan_vs_default": 0.146,
+   "jaccard_1000_tree_plan_150m_blocks": 0.212,
+   "jaccard_1000_tree_plan_300m_blocks": 0.292,
+   "spearman_benefit_vs_default": 0.828,
+   "planted_mean_temp_C": 35.79,
+   "share_trees_near_school_clinic": 0.434,
+   "residents_cooled_ge_0_05C": 84016
+  },
+  {
+   "variant": "heat_map_mar_jun_scene_anomaly",
+   "tree": "consensus",
+   "focus": "balanced",
+   "heat": "ramp",
+   "heatMap": "mar_jun_scene_anomaly",
+   "jaccard_top10pct_vs_default": 0.363,
+   "jaccard_1000_tree_plan_vs_default": 0.235,
+   "jaccard_1000_tree_plan_150m_blocks": 0.345,
+   "jaccard_1000_tree_plan_300m_blocks": 0.444,
+   "spearman_benefit_vs_default": 0.865,
+   "planted_mean_temp_C": 35.64,
+   "share_trees_near_school_clinic": 0.479,
+   "residents_cooled_ge_0_05C": 148398
+  },
+  {
+   "variant": "heat_map_mar_may_scene_anomaly",
+   "tree": "consensus",
+   "focus": "balanced",
+   "heat": "ramp",
+   "heatMap": "mar_may_scene_anomaly",
+   "jaccard_top10pct_vs_default": 0.326,
+   "jaccard_1000_tree_plan_vs_default": 0.212,
+   "jaccard_1000_tree_plan_150m_blocks": 0.268,
+   "jaccard_1000_tree_plan_300m_blocks": 0.385,
+   "spearman_benefit_vs_default": 0.854,
+   "planted_mean_temp_C": 35.68,
+   "share_trees_near_school_clinic": 0.435,
+   "residents_cooled_ge_0_05C": 139494
+  }
+ ],
+ "focus_cross_evaluation_1000_trees": [
+  {
+   "plan_made_for": "balanced",
+   "scored_on_balanced": 300.533,
+   "scored_on_residents": 360.329,
+   "scored_on_walkers": 238.888,
+   "scored_on_vulnerable": 291.161
+  },
+  {
+   "plan_made_for": "residents",
+   "scored_on_balanced": 259.5,
+   "scored_on_residents": 389.783,
+   "scored_on_walkers": 178.506,
+   "scored_on_vulnerable": 164.439
+  },
+  {
+   "plan_made_for": "walkers",
+   "scored_on_balanced": 282.212,
+   "scored_on_residents": 350.383,
+   "scored_on_walkers": 255.043,
+   "scored_on_vulnerable": 211.176
+  },
+  {
+   "plan_made_for": "vulnerable",
+   "scored_on_balanced": 278.755,
+   "scored_on_residents": 315.608,
+   "scored_on_walkers": 186.889,
+   "scored_on_vulnerable": 348.402
+  }
+ ],
+ "heat_weight_cross_evaluation_1000_trees": [
+  {
+   "plan_made_with": "ramp",
+   "scored_on_ramp": 300.533,
+   "scored_on_p75": 252.869
+  },
+  {
+   "plan_made_with": "p75",
+   "scored_on_ramp": 279.178,
+   "scored_on_p75": 279.087
+  }
+ ],
+ "strategy_ranking_by_tree_effect_1000_trees": [
+  {
+   "tree_effect": "model",
+   "random_mean": 56.329,
+   "temperature_first": 92.034,
+   "heat_x_exposure": 137.38,
+   "model_static": 144.444,
+   "model_static_vs_temperature_first": 1.569,
+   "heat_x_exposure_vs_temperature_first": 1.493
+  },
+  {
+   "tree_effect": "consensus",
+   "random_mean": 117.387,
+   "temperature_first": 192.534,
+   "heat_x_exposure": 284.391,
+   "model_static": 300.533,
+   "model_static_vs_temperature_first": 1.561,
+   "heat_x_exposure_vs_temperature_first": 1.477
+  },
+  {
+   "tree_effect": "observed",
+   "random_mean": 344.509,
+   "temperature_first": 566.377,
+   "heat_x_exposure": 831.248,
+   "model_static": 880.148,
+   "model_static_vs_temperature_first": 1.554,
+   "heat_x_exposure_vs_temperature_first": 1.468
+  }
+ ]
+}
