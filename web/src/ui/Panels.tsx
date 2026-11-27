@@ -260,10 +260,10 @@ export function NewConstruction({ options, onApply, onCancel }: { options: Build
   );
 }
 
-export function Honesty({ engine }: { engine: Engine }) {
+export function Honesty({ engine, open = false }: { engine: Engine; open?: boolean }) {
   const m = engine.model;
   return (
-    <details className="honesty">
+    <details className="honesty" open={open}>
       <summary>How accurate is this?</summary>
       <p className="small">
         Colours show <strong>land surface temperature</strong> (how hot the ground and roofs get) from Landsat 8/9, median of

@@ -11,7 +11,8 @@ import { computeScores, Focus, makePlan, Plan, planGeoJSON, planSpots, Scores } 
 import { setTreeEffect } from "./engine/model";
 import { BuildOption, Honesty, Inspector, Legend, NewConstruction, Planner, Results, Suggestions } from "./ui/Panels";
 
-type Tool = "inspect" | "tree" | "treeRow" | "park" | "pond" | "roof" | "roofArea" | "build";
+type SheetTab = "build" | "spot" | "trees" | "ideas" | "plan";
+type Tool ="inspect" | "tree" | "treeRow" | "park" | "pond" | "roof" | "roofArea" | "build";
 
 const TOOLS: { id: Tool; icon: string; label: string; hint: string; draw?: "line" | "polygon" }[] = [
   { id: "inspect", icon: "🔍", label: "Inspect", hint: "Click anywhere to see how hot it is and why." },
@@ -68,6 +69,9 @@ export default function App() {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [buildPlot, setBuildPlot] = useState<{ polygon: LngLat[]; options: BuildOption[] } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  // Right sheet: which tab is open (null = folded so the map gets the space).
+  const [tab, setTab] = useState<SheetTab | null>(null);
+  const [popover, setPopover] = useState<"layers" | "about" | null>(null);
 
   const bump = () => setVersion((v) => v + 1);
   const say = (msg: string) => {
@@ -106,7 +110,20 @@ export default function App() {
     [engine],
   );
 
+  // The Build tab only exists while a plot is being compared.
+  useEffect(() => {
+    if (tab === "build" && !buildPlot) setTab(null);
+  }, [tab, buildPlot]);
+
   const activeTool = TOOLS.find((t) => t.id === tool)!;
+  const edits = engine ? engine.trees.length + engine.coolRoofs.size + engine.shapes.length : 0;
+  const sheetTabs: { id: SheetTab; icon: string; label: string; title: string; badge?: string }[] = [
+    ...(buildPlot ? [{ id: "build" as const, icon: "🏗", label: "Build", title: "Compare layouts for your plot" }] : []),
+    { id: "spot", icon: "📍", label: "Spot", title: "The spot you clicked" },
+    { id: "trees", icon: "🌳", label: "Trees", title: "Tree planting plan" },
+    { id: "ideas", icon: "💡", label: "Ideas", title: "Where to act first" },
+    { id: "plan", icon: "📊", label: "Changes", title: "Your changes so far", badge: edits ? String(edits) : undefined },
+  ];
   const drawing = !!activeTool.draw;
 
   // ------------------------------------------------------------------ actions
@@ -152,6 +169,7 @@ export default function App() {
         return { id: t.id, name: t.name, note: t.note, avgTemp: avg, delta: s.meanChange, grade };
       });
       setBuildPlot({ polygon: pts, options });
+      setTab("build");
     }
   }, [engine, activeTool, draft, tool]);
 
@@ -176,6 +194,7 @@ export default function App() {
       return;
     }
     if (tool === "inspect") {
+      setTab("spot");
       setSelected(cell >= 0 ? cell : null);
       setBuilding(info.buildingProps);
       return;
@@ -292,64 +311,107 @@ export default function App() {
         />
       )}
 
-      <aside className="panel left">
-        <h1>The Ktm City Planner</h1>
-        <p className="muted small">{AREA.name} · summer heat</p>
-        {status && <p className="warn small">{status}</p>}
-
-        <h2>Tools</h2>
-        <div className="tools">
-          {TOOLS.map((t) => (
-            <button
-              key={t.id}
-              className={`tool ${tool === t.id ? "active" : ""}`}
-              onClick={() => pickTool(t.id)}
-              disabled={t.id !== "inspect" && !engine?.canEdit}
-              title={t.hint}
-            >
-              <span className="icon">{t.icon}</span>
-              {t.label}
-            </button>
-          ))}
+      {/* Top bar: title, view switch and legend in one slim strip. */}
+      <header className="topbar">
+        <div className="brand" title={`${AREA.name} · summer heat`}>
+          <strong>The Ktm City Planner</strong>
         </div>
-        <p className="hint small">{activeTool.hint}</p>
-        {drawing && (
-          <div className="row">
-            <button className="primary" onClick={finishDraw} disabled={draft.length < (activeTool.draw === "line" ? 2 : 3)}>
-              Finish shape
-            </button>
-            <button onClick={() => setDraft([])} disabled={!draft.length}>Clear</button>
-          </div>
-        )}
-        <div className="row">
-          <button onClick={() => { engine?.undo(); bump(); }} disabled={!engine?.canUndo}>↶ Undo</button>
-          <button onClick={() => { engine?.reset(); setBuildPlot(null); bump(); }} disabled={!engine?.canUndo}>Reset all</button>
-        </div>
-
-        <h2>View</h2>
-        <div className="segmented">
+        <div className="segmented compact">
           <button className={view === "temp" ? "active" : ""} onClick={() => setView("temp")}>Temperature</button>
           <button className={view === "change" ? "active" : ""} onClick={() => setView("change")}>Change</button>
           <button className={view === "priority" ? "active" : ""} onClick={() => setView("priority")} disabled={!scores}>Priority</button>
         </div>
         {engine?.hasHeat && <Legend view={view} range={colorRange} />}
+      </header>
+      {status && <p className="status warn small">{status}</p>}
 
-        <h2>Layers</h2>
-        {(Object.keys(LAYER_LABELS) as LayerKey[]).map((k) => (
-          <label key={k} className="toggle">
-            <input type="checkbox" checked={visible[k]} onChange={(e) => setVisible({ ...visible, [k]: e.target.checked })} />
-            {LAYER_LABELS[k]}
-          </label>
+      {/* Left: slim icon toolbar. */}
+      <nav className="toolbar" aria-label="Tools">
+        {TOOLS.map((t) => (
+          <button
+            key={t.id}
+            className={`tbtn ${tool === t.id ? "active" : ""}`}
+            onClick={() => pickTool(t.id)}
+            disabled={t.id !== "inspect" && !engine?.canEdit}
+            title={`${t.label}: ${t.hint}`}
+            aria-label={t.label}
+          >
+            <span className="icon">{t.icon}</span>
+            <span className="tlabel">{t.label}</span>
+          </button>
         ))}
-        {engine && <Honesty engine={engine} />}
-        <p className="muted small">Map data © OpenStreetMap contributors · Landsat (USGS/NASA) · Sentinel-2 (ESA) · ESA WorldCover · WorldPop</p>
-      </aside>
+        <hr />
+        <button className="tbtn" onClick={() => { engine?.undo(); bump(); }} disabled={!engine?.canUndo} title="Undo (Ctrl+Z)" aria-label="Undo">
+          <span className="icon">↶</span><span className="tlabel">Undo</span>
+        </button>
+        <button className="tbtn" onClick={() => { engine?.reset(); setBuildPlot(null); bump(); }} disabled={!engine?.canUndo} title="Reset all changes" aria-label="Reset all">
+          <span className="icon">⟲</span><span className="tlabel">Reset</span>
+        </button>
+        <hr />
+        <button className={`tbtn ${popover === "layers" ? "active" : ""}`} onClick={() => setPopover(popover === "layers" ? null : "layers")} title="Map layers" aria-label="Map layers">
+          <span className="icon">🗂</span><span className="tlabel">Layers</span>
+        </button>
+        <button className={`tbtn ${popover === "about" ? "active" : ""}`} onClick={() => setPopover(popover === "about" ? null : "about")} title="How accurate is this?" aria-label="About the data">
+          <span className="icon">ⓘ</span><span className="tlabel">About</span>
+        </button>
+      </nav>
 
-      <aside className="panel right">
-        {buildPlot && <NewConstruction options={buildPlot.options} onApply={applyBuild} onCancel={() => setBuildPlot(null)} />}
-        {engine && selected !== null && <Inspector engine={engine} cell={selected} building={building} />}
-        {engine && <Results engine={engine} />}
-        {engine?.canEdit && (
+      {popover && (
+        <div className="popover">
+          <button className="close" onClick={() => setPopover(null)} aria-label="Close">×</button>
+          {popover === "layers" ? (
+            <>
+              <h3>Map layers</h3>
+              {(Object.keys(LAYER_LABELS) as LayerKey[]).map((k) => (
+                <label key={k} className="toggle">
+                  <input type="checkbox" checked={visible[k]} onChange={(e) => setVisible({ ...visible, [k]: e.target.checked })} />
+                  {LAYER_LABELS[k]}
+                </label>
+              ))}
+            </>
+          ) : (
+            <>
+              <h3>{AREA.name}</h3>
+              {engine && <Honesty engine={engine} open />}
+              <p className="muted small">
+                Map data © OpenStreetMap contributors · Landsat (USGS/NASA) · Sentinel-2 (ESA) · ESA WorldCover · Meta canopy height · WorldPop
+              </p>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Tool hint (and Finish / Clear while drawing) as a small pill at the bottom. */}
+      {tool !== "inspect" && (
+        <div className="hintbar">
+          <span>{activeTool.icon} {activeTool.hint}</span>
+          {drawing && (
+            <>
+              <button className="primary" onClick={finishDraw} disabled={draft.length < (activeTool.draw === "line" ? 2 : 3)}>Finish</button>
+              <button onClick={() => setDraft([])} disabled={!draft.length}>Clear</button>
+            </>
+          )}
+          <button onClick={() => pickTool("inspect")} title="Back to Inspect">Done</button>
+        </div>
+      )}
+
+      {/* Right: one tabbed sheet; click the open tab again to fold it away. */}
+      <aside className={`sheet ${tab ? "open" : ""}`}>
+        <div className="tabs" role="tablist">
+          {sheetTabs.map((t) => (
+            <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "active" : ""} onClick={() => setTab(tab === t.id ? null : t.id)} title={t.title}>
+              {t.icon} <span className="tab-label">{t.label}</span>
+              {t.badge && <span className="badge">{t.badge}</span>}
+            </button>
+          ))}
+          {tab && <button className="fold" onClick={() => setTab(null)} title="Fold away" aria-label="Fold panel">›</button>}
+        </div>
+        {tab && <div className="sheet-body">
+        {tab === "build" && buildPlot && <NewConstruction options={buildPlot.options} onApply={applyBuild} onCancel={() => { setBuildPlot(null); setTab(null); }} />}
+        {tab === "spot" && engine && selected !== null && <Inspector engine={engine} cell={selected} building={building} />}
+        {tab === "spot" && selected === null && <p className="muted small">Click anywhere on the map to inspect a spot.</p>}
+        {tab === "plan" && engine && <Results engine={engine} />}
+        {tab === "trees" && engine?.canEdit && (
           <Planner
             engine={engine}
             focus={focus}
@@ -366,7 +428,7 @@ export default function App() {
             onFly={(s) => { setFlyTo([...s.center] as LngLat); setSelected(s.cells[0]); setBuilding(undefined); }}
           />
         )}
-        {engine && suggestions.length > 0 && (
+        {tab === "ideas" && engine && suggestions.length > 0 && (
           <Suggestions
             items={suggestions}
             onFly={(s) => { setFlyTo([...s.center] as LngLat); setSelected(s.cell); setBuilding(undefined); }}
@@ -380,6 +442,7 @@ export default function App() {
             }}
           />
         )}
+        </div>}
       </aside>
 
       {toast && <div className="toast">{toast}</div>}
