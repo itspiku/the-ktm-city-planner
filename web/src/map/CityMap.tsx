@@ -43,6 +43,8 @@ type Props = {
 const { west, south, east, north } = AREA.bbox;
 const EMPTY: FeatureCollection = { type: "FeatureCollection", features: [] };
 const fc = (features: Feature[]): FeatureCollection => ({ type: "FeatureCollection", features });
+/** A map can be removed (hot reload, remount) between render and effect: only touch a live one. */
+const alive = (m: MLMap | null): m is MLMap => !!m && !!(m as unknown as { style?: unknown }).style && !!m.getLayer("buildings-3d");
 
 export default function CityMap(props: Props) {
   const container = useRef<HTMLDivElement>(null);
@@ -202,7 +204,7 @@ export default function CityMap(props: Props) {
 
   // ----------------------------------------------------------- toggles & cursor
   useEffect(() => {
-    if (!map) return;
+    if (!alive(map)) return;
     for (const [k, ids] of Object.entries(LAYER_IDS)) {
       for (const id of ids) map.setLayoutProperty(id, "visibility", props.visible[k as LayerKey] ? "visible" : "none");
     }
@@ -212,13 +214,13 @@ export default function CityMap(props: Props) {
   }, [map, props.visible, props.drawing]);
 
   useEffect(() => {
-    if (map && props.flyTo) map.flyTo({ center: props.flyTo, zoom: 17.2, pitch: 60, speed: 1.2 });
+    if (alive(map) && props.flyTo) map.flyTo({ center: props.flyTo, zoom: 17.2, pitch: 60, speed: 1.2 });
   }, [map, props.flyTo]);
 
   // ------------------------------------------------------------- user edits
   useEffect(() => {
     const e = props.engine;
-    if (!map || !e) return;
+    if (!alive(map) || !e) return;
     const removed = [...e.removed];
     map.setFilter("buildings-3d", removed.length ? ["!", ["in", ["get", "osm_id"], ["literal", removed]]] : null);
     (map.getSource("user-shapes") as GeoJSONSource).setData(
@@ -235,7 +237,7 @@ export default function CityMap(props: Props) {
 
   useEffect(() => {
     const e = props.engine;
-    if (!map) return;
+    if (!alive(map)) return;
     const src = map.getSource("selected") as GeoJSONSource;
     src.setData(
       e && props.selectedCell !== null
@@ -245,7 +247,7 @@ export default function CityMap(props: Props) {
   }, [map, props.engine, props.selectedCell]);
 
   useEffect(() => {
-    if (!map) return;
+    if (!alive(map)) return;
     const pts = props.draft;
     const feats: Feature[] = pts.map((p) => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: p } }));
     if (pts.length > 1) {
@@ -260,7 +262,7 @@ export default function CityMap(props: Props) {
 
   useEffect(() => {
     const e = props.engine;
-    if (!map || !e) return;
+    if (!alive(map) || !e) return;
     (map.getSource("heat") as GeoJSONSource).setData(
       fc(cellIdx.map((i) => ({ type: "Feature", id: i, properties: {}, geometry: { type: "Polygon", coordinates: [cellPolygon(e.g, i)] } }))),
     );
@@ -268,7 +270,7 @@ export default function CityMap(props: Props) {
 
   useEffect(() => {
     const e = props.engine;
-    if (!map || !e) return;
+    if (!alive(map) || !e) return;
     const pr = props.priority;
     for (let i = 0; i < e.n; i++) {
       const v = e.display[i];
@@ -313,7 +315,7 @@ export default function CityMap(props: Props) {
   // Outline the cells a tree-planting plan uses.
   useEffect(() => {
     const e = props.engine;
-    if (!map || !e) return;
+    if (!alive(map) || !e) return;
     (map.getSource("plan") as GeoJSONSource).setData(
       fc((props.planCells ?? []).map((i) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: cellPolygon(e.g, i) } }))),
     );
