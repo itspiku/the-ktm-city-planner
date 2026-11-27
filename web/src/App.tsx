@@ -33,6 +33,7 @@ const LAYER_LABELS: Record<LayerKey, string> = {
   water: "Water & rivers",
   poi: "Temples & water taps",
   heritage: "Heritage zones (approx.)",
+  terrain: "3D terrain & hill shading",
 };
 
 const EMPTY: FeatureCollection = { type: "FeatureCollection", features: [] };
@@ -60,6 +61,7 @@ export default function App() {
   const [outcome, setOutcome] = useState<{ meanChange: number; strongest: number; cellsChanged: number } | null>(null);
   const [visible, setVisible] = useState<Record<LayerKey, boolean>>({
     heat: true, buildings: true, roads: true, green: false, water: true, poi: false, heritage: true,
+    terrain: true,
   });
   const [tool, setTool] = useState<Tool>("inspect");
   const [draft, setDraft] = useState<LngLat[]>([]);

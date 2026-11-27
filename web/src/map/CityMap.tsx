@@ -7,16 +7,25 @@ import type { Engine, LngLat } from "../engine/engine";
 import { cellPolygon } from "../engine/grid";
 import { changeColor, heatColor, priorityColor } from "./colors";
 
-export type LayerKey = "heat" | "buildings" | "roads" | "green" | "water" | "poi" | "heritage";
+export type LayerKey = "heat" | "buildings" | "roads" | "green" | "water" | "poi" | "heritage" | "terrain";
 
-export const LAYER_IDS: Record<Exclude<LayerKey, "heat">, string[]> = {
+/** MapLibre layers behind each layer toggle (heat and terrain are handled separately). */
+export const LAYER_IDS: Partial<Record<LayerKey, string[]>> = {
   buildings: ["buildings-3d"],
   roads: ["roads-line"],
   green: ["green-fill"],
   water: ["water-fill", "water-line"],
   poi: ["poi-circle"],
   heritage: ["heritage-fill", "heritage-line"],
+  terrain: ["hillshade"],
 };
+
+// Free global elevation tiles (Terrarium encoding, AWS Open Data). No API key.
+const DEM_TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+const DEM_ATTRIBUTION = 'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen / AWS Terrain Tiles</a>';
+// The study area spans only ~140 m of relief; a little exaggeration makes Swoyambhu hill and the
+// valley rim read clearly without looking fake.
+const TERRAIN_EXAGGERATION = 1.6;
 
 export type GeoData = Record<"buildings" | "roads" | "green" | "water" | "poi" | "heritage", FeatureCollection>;
 
@@ -79,6 +88,15 @@ export default function CityMap(props: Props) {
           map.setLayoutProperty(layer.id, "visibility", "none");
         }
       }
+      // Elevation: one source drives the 3D terrain, a second the hill shading (MapLibre advises
+      // separate sources for the two).
+      for (const id of ["terrain-dem", "hillshade-dem"]) {
+        map.addSource(id, {
+          type: "raster-dem", tiles: [DEM_TILES], tileSize: 256, encoding: "terrarium", maxzoom: 15, attribution: DEM_ATTRIBUTION,
+        });
+      }
+      map.addLayer({ id: "hillshade", type: "hillshade", source: "hillshade-dem", paint: { "hillshade-illumination-direction": 110 } });
+
       const d = cb.current.data;
       for (const k of Object.keys(d) as (keyof GeoData)[]) map.addSource(k, { type: "geojson", data: d[k] });
       for (const k of ["heat", "user-shapes", "trees", "selected", "draft", "plan"]) map.addSource(k, { type: "geojson", data: EMPTY });
@@ -206,12 +224,18 @@ export default function CityMap(props: Props) {
   useEffect(() => {
     if (!alive(map)) return;
     for (const [k, ids] of Object.entries(LAYER_IDS)) {
-      for (const id of ids) map.setLayoutProperty(id, "visibility", props.visible[k as LayerKey] ? "visible" : "none");
+      for (const id of ids ?? []) map.setLayoutProperty(id, "visibility", props.visible[k as LayerKey] ? "visible" : "none");
     }
     if (props.drawing) map.doubleClickZoom.disable();
     else map.doubleClickZoom.enable();
     map.getCanvas().style.cursor = props.drawing ? "crosshair" : "";
   }, [map, props.visible, props.drawing]);
+
+  // ------------------------------------------------------------ 3D terrain
+  useEffect(() => {
+    if (!alive(map)) return;
+    map.setTerrain(props.visible.terrain ? { source: "terrain-dem", exaggeration: TERRAIN_EXAGGERATION } : null);
+  }, [map, props.visible.terrain]);
 
   useEffect(() => {
     if (alive(map) && props.flyTo) map.flyTo({ center: props.flyTo, zoom: 17.2, pitch: 60, speed: 1.2 });
