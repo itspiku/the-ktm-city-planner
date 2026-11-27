@@ -1,0 +1,18 @@
+{
+ "mae_c_unscrambled": 0.956,
+ "mae_increase_c": {
+  "all neighbourhood means": 0.111,
+  "tree canopy": 0.104,
+  "all 100 m neighbourhood means": 0.07,
+  "terrain (elevation, slope, aspect)": 0.063,
+  "water": 0.051,
+  "all 600 m neighbourhood means": 0.012,
+  "buildings (cover, height)": 0.002,
+  "roads": 0.001,
+  "bare ground": 0.0,
+  "built-up surface": 0.0,
+  "grass and shrubs": 0.0,
+  "surface brightness": 0.0,
+  "all 300 m neighbourhood means": -0.0
+ }
+}
