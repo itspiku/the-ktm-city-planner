@@ -1,0 +1,56 @@
+{
+ "0.01": {
+  "r2": 0.299,
+  "rmse_c": 1.151,
+  "mae_c": 0.921,
+  "bias_c": -0.001,
+  "n": 15276,
+  "nonzero_coefficients": 12,
+  "tree_c_per_10pp_everywhere": -0.667
+ },
+ "0.1": {
+  "r2": 0.299,
+  "rmse_c": 1.151,
+  "mae_c": 0.921,
+  "bias_c": -0.001,
+  "n": 15276,
+  "nonzero_coefficients": 12,
+  "tree_c_per_10pp_everywhere": -0.667
+ },
+ "1": {
+  "r2": 0.299,
+  "rmse_c": 1.151,
+  "mae_c": 0.921,
+  "bias_c": -0.001,
+  "n": 15276,
+  "nonzero_coefficients": 12,
+  "tree_c_per_10pp_everywhere": -0.667
+ },
+ "10": {
+  "r2": 0.299,
+  "rmse_c": 1.151,
+  "mae_c": 0.921,
+  "bias_c": -0.001,
+  "n": 15276,
+  "nonzero_coefficients": 12,
+  "tree_c_per_10pp_everywhere": -0.667
+ },
+ "100": {
+  "r2": 0.299,
+  "rmse_c": 1.151,
+  "mae_c": 0.921,
+  "bias_c": -0.001,
+  "n": 15276,
+  "nonzero_coefficients": 12,
+  "tree_c_per_10pp_everywhere": -0.665
+ },
+ "1000": {
+  "r2": 0.304,
+  "rmse_c": 1.147,
+  "mae_c": 0.92,
+  "bias_c": -0.002,
+  "n": 15276,
+  "nonzero_coefficients": 13,
+  "tree_c_per_10pp_everywhere": -0.654
+ }
+}
