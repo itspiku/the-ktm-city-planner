@@ -1,0 +1,361 @@
+{
+ "crs_alignment": {
+  "ok": true,
+  "expected_crs": "EPSG:32645",
+  "rasters": {
+   "albedo.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 30.0,
+    "bounds": [
+     330870,
+     3063960,
+     334890,
+     3067380
+    ],
+    "ok": true
+   },
+   "canopy.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 10.0,
+    "bounds": [
+     330880,
+     3063980,
+     334880,
+     3067370
+    ],
+    "ok": true
+   },
+   "dw_early.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 10.0,
+    "bounds": [
+     330880,
+     3063980,
+     334880,
+     3067370
+    ],
+    "ok": true
+   },
+   "dw_late.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 10.0,
+    "bounds": [
+     330880,
+     3063980,
+     334880,
+     3067370
+    ],
+    "ok": true
+   },
+   "elevation.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 30.0,
+    "bounds": [
+     330870,
+     3063960,
+     334890,
+     3067380
+    ],
+    "ok": true
+   },
+   "lst.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 30.0,
+    "bounds": [
+     330870,
+     3063960,
+     334890,
+     3067380
+    ],
+    "ok": true,
+    "matches_grid_transform": true
+   },
+   "lst_early.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 30.0,
+    "bounds": [
+     330870,
+     3063960,
+     334890,
+     3067380
+    ],
+    "ok": true
+   },
+   "lst_late.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 30.0,
+    "bounds": [
+     330870,
+     3063960,
+     334890,
+     3067380
+    ],
+    "ok": true
+   },
+   "ndvi.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 30.0,
+    "bounds": [
+     330870,
+     3063960,
+     334890,
+     3067380
+    ],
+    "ok": true
+   },
+   "obh.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 10.0,
+    "bounds": [
+     330880,
+     3063980,
+     334880,
+     3067370
+    ],
+    "ok": true
+   },
+   "population.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 100.0,
+    "bounds": [
+     330800,
+     3063900,
+     334900,
+     3067400
+    ],
+    "ok": true
+   },
+   "worldcover.tif": {
+    "crs": "EPSG:32645",
+    "resolution_m": 10.0,
+    "bounds": [
+     330880,
+     3063980,
+     334880,
+     3067370
+    ],
+    "ok": true
+   }
+  }
+ },
+ "missing_values": {
+  "ok": true,
+  "missing_share": {
+   "albedo": 0.0,
+   "bare_frac": 0.0,
+   "bldg_cover": 0.0,
+   "bldg_height_mean": 0.0,
+   "built_frac": 0.0,
+   "built_frac_r100": 0.0,
+   "built_frac_r300": 0.0,
+   "built_frac_r600": 0.0,
+   "canopy_h": 0.0,
+   "canopy_share": 0.0,
+   "clear_obs": 0.0,
+   "dist_water_m": 0.0,
+   "dw_bare_early": 0.0,
+   "dw_bare_late": 0.0,
+   "dw_built_early": 0.0,
+   "dw_built_late": 0.0,
+   "dw_grass_early": 0.0,
+   "dw_grass_late": 0.0,
+   "dw_trees_early": 0.0,
+   "dw_trees_late": 0.0,
+   "dw_water_early": 0.0,
+   "dw_water_late": 0.0,
+   "elev": 0.0,
+   "green_low_frac": 0.0,
+   "green_low_frac_r100": 0.0,
+   "green_low_frac_r300": 0.0,
+   "green_low_frac_r600": 0.0,
+   "heritage": 0.0,
+   "lst": 0.0,
+   "lst_early": 0.0,
+   "lst_late": 0.0,
+   "n_shops": 0.0,
+   "n_transit": 0.0,
+   "n_vulnerable": 0.0,
+   "ndvi": 0.0,
+   "northness": 0.0,
+   "open_space": 0.0,
+   "parking_share": 0.0,
+   "ped_len_m": 0.0,
+   "pop": 0.0,
+   "retail_share": 0.0,
+   "road_frac": 0.0,
+   "slope_deg": 0.0,
+   "tree_frac": 0.0,
+   "tree_frac_r100": 0.0,
+   "tree_frac_r300": 0.0,
+   "tree_frac_r600": 0.0,
+   "tree_frac_wc": 0.0,
+   "water_frac": 0.0,
+   "water_frac_r100": 0.0,
+   "water_frac_r300": 0.0,
+   "water_frac_r600": 0.0,
+   "wide_road_len_m": 0.0
+  },
+  "required_layers_with_gaps": {}
+ },
+ "value_ranges": {
+  "ok": true,
+  "bare_frac": {
+   "min": 0.0,
+   "max": 1.0,
+   "out_of_range": 0
+  },
+  "bldg_cover": {
+   "min": 0.0,
+   "max": 1.0,
+   "out_of_range": 0
+  },
+  "built_frac": {
+   "min": 0.0,
+   "max": 1.0,
+   "out_of_range": 0
+  },
+  "built_frac_r100": {
+   "min": 0.0,
+   "max": 0.9991,
+   "out_of_range": 0
+  },
+  "built_frac_r300": {
+   "min": 0.2164,
+   "max": 0.9884,
+   "out_of_range": 0
+  },
+  "built_frac_r600": {
+   "min": 0.4242,
+   "max": 0.9579,
+   "out_of_range": 0
+  },
+  "canopy_share": {
+   "min": 0.0,
+   "max": 1.0,
+   "out_of_range": 0
+  },
+  "green_low_frac": {
+   "min": 0.0,
+   "max": 1.0,
+   "out_of_range": 0
+  },
+  "green_low_frac_r100": {
+   "min": 0.0,
+   "max": 1.0,
+   "out_of_range": 0
+  },
+  "green_low_frac_r300": {
+   "min": 0.0,
+   "max": 0.458,
+   "out_of_range": 0
+  },
+  "green_low_frac_r600": {
+   "min": 0.0033,
+   "max": 0.1923,
+   "out_of_range": 0
+  },
+  "road_frac": {
+   "min": 0.0,
+   "max": 0.98,
+   "out_of_range": 0
+  },
+  "tree_frac": {
+   "min": 0.0,
+   "max": 1.0,
+   "out_of_range": 0
+  },
+  "tree_frac_r100": {
+   "min": 0.0,
+   "max": 0.974,
+   "out_of_range": 0
+  },
+  "tree_frac_r300": {
+   "min": 0.0064,
+   "max": 0.6464,
+   "out_of_range": 0
+  },
+  "tree_frac_r600": {
+   "min": 0.0128,
+   "max": 0.3519,
+   "out_of_range": 0
+  },
+  "water_frac": {
+   "min": 0.0,
+   "max": 1.0,
+   "out_of_range": 0
+  },
+  "water_frac_r100": {
+   "min": 0.0,
+   "max": 0.621,
+   "out_of_range": 0
+  },
+  "water_frac_r300": {
+   "min": 0.0,
+   "max": 0.1063,
+   "out_of_range": 0
+  },
+  "water_frac_r600": {
+   "min": 0.0,
+   "max": 0.0539,
+   "out_of_range": 0
+  },
+  "land_cover_sum": {
+   "max": 1.0001,
+   "cells_over_1": 0
+  },
+  "lst": {
+   "min_c": 26.85,
+   "max_c": 38.06,
+   "outside_10_60_c": 0
+  },
+  "lst_early": {
+   "min_c": 24.37,
+   "max_c": 34.25,
+   "outside_10_60_c": 0
+  },
+  "lst_late": {
+   "min_c": 26.95,
+   "max_c": 38.34,
+   "outside_10_60_c": 0
+  }
+ },
+ "geometries": {
+  "ok": true,
+  "buildings": {
+   "features": 45285,
+   "invalid": 0,
+   "empty": 0,
+   "duplicate_geometries": 3
+  },
+  "roads": {
+   "features": 3084,
+   "invalid": 0,
+   "empty": 0,
+   "duplicate_geometries": 0
+  },
+  "green": {
+   "features": 238,
+   "invalid": 0,
+   "empty": 0,
+   "duplicate_geometries": 0
+  },
+  "water": {
+   "features": 52,
+   "invalid": 0,
+   "empty": 0,
+   "duplicate_geometries": 0
+  },
+  "poi": {
+   "features": 295,
+   "invalid": 0,
+   "empty": 0,
+   "duplicate_geometries": 1
+  },
+  "heritage": {
+   "features": 2,
+   "invalid": 0,
+   "empty": 0,
+   "duplicate_geometries": 0
+  }
+ }
+}
