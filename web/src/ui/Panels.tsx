@@ -19,9 +19,12 @@ export function Legend({ view, range }: { view: "temp" | "change" | "priority"; 
     );
   }
   return (
-    <div className="legend">
+    <div
+      className="legend"
+      title="Land surface temperature from Landsat: how hot roofs, roads and ground get on a clear summer morning. Not the air temperature people feel, which varies much less."
+    >
       <div className="legend-title">
-        {view === "temp" ? "Summer surface temperature (°C)" : "Estimated change (°C)"}
+        {view === "temp" ? "Summer surface temperature (°C) · not air temperature" : "Estimated change in surface temperature (°C)"}
       </div>
       <div className="legend-bar" style={{ background: cssGradient(view === "temp" ? "heat" : "change") }} />
       <div className="legend-ticks">
