@@ -6,6 +6,7 @@ What this adds to the checks in 07
   2. Repeated block hold-out: 20% of 600 m blocks are never seen in training; repeated with 20 random draws.
   3. Temporal transfer: fit on 2014-17 summer LST, test on 2022-25 summer LST (spatial anomalies, since the
      two periods had different weather), both on all cells and on held-out blocks (space + time).
+  4. Spatial autocorrelation of residuals (Moran's I at 30, 90, 300 and 600 m lags, permutation p-values).
 
 Run:  .venv/Scripts/python pipeline/08_validate.py
 Out:  research/results/e2_validation.json
@@ -24,6 +25,8 @@ tm = importlib.import_module("07_train_models")
 OUT_DIR = ROOT / "research" / "results"
 HOLDOUT_SHARE = 0.2
 HOLDOUT_REPEATS = 20
+MORAN_LAGS_CELLS = (1, 3, 10, 20)  # 30, 90, 300, 600 m
+PERMUTATIONS = 199
 
 
 def metrics(y: np.ndarray, p: np.ndarray) -> dict:
@@ -58,6 +61,38 @@ def block_ids(rows, cols, idx, block_cells):
     return (r // block_cells) * 10000 + (c // block_cells)
 
 
+def morans_i(values: np.ndarray, rows: int, cols: int, lag: int, rng, perms: int = 0) -> dict:
+    """Moran's I using the four cells exactly `lag` steps away (N, S, E, W) as neighbours."""
+    a = values.reshape(rows, cols)
+    pairs = []
+    for dr, dc in ((lag, 0), (0, lag)):  # each unordered pair once; symmetric weights
+        x0 = a[: rows - dr, : cols - dc]
+        x1 = a[dr:, dc:]
+        ok = np.isfinite(x0) & np.isfinite(x1)
+        pairs.append((x0[ok], x1[ok]))
+    v = a[np.isfinite(a)]
+    mu = v.mean()
+    denom = ((v - mu) ** 2).sum()
+
+    def stat(m):
+        num = sum(((p0 - m) * (p1 - m)).sum() for p0, p1 in pairs) * 2
+        w = sum(len(p0) for p0, _ in pairs) * 2
+        return (len(v) / w) * num / denom
+
+    i_obs = float(stat(mu))
+    out = {"lag_m": lag * 30, "moran_i": round(i_obs, 3)}
+    if perms:
+        flat = a.ravel()
+        finite = np.flatnonzero(np.isfinite(flat))
+        null = []
+        for _ in range(perms):
+            b = flat.copy()
+            b[finite] = rng.permutation(flat[finite])
+            null.append(morans_i(b, rows, cols, lag, rng)["moran_i"])
+        out["p_value"] = round(float((1 + sum(x >= i_obs for x in null)) / (perms + 1)), 3)
+    return out
+
+
 def anomaly(a):
     return a - np.nanmean(a)
 
@@ -80,12 +115,15 @@ def main() -> None:
 
     # 1. Block CV with full metrics, 30 m and ~90 m support.
     cv = {}
+    oof_lin_600 = None
     for name, make in candidates(signs).items():
         cv[name] = {}
         for block_m in (600, 1200):
             folds = tm.block_folds(rows, cols, idx, block_m // 30)
             p = oof_predictions(make, Xo, yo, folds)
             cv[name][f"{block_m}m_blocks"] = metrics(yo, p)
+            if name == "signed_linear" and block_m == 600:
+                oof_lin_600 = p
         print(f"[e2] CV {name:<21} 600 m: {cv[name]['600m_blocks']}")
     X90 = np.column_stack([tm.aggregate(X[:, j], rows, cols)[0] for j in range(X.shape[1])])
     y90, R90, C90 = tm.aggregate(y, rows, cols)
@@ -136,6 +174,24 @@ def main() -> None:
                           "space_and_time_600m_blocks": metrics(yl, p_blk)}
     report["temporal_transfer"] = temporal
     print(f"[e2] temporal signed_linear: {temporal['signed_linear']}")
+
+    # 4. Moran's I of residuals (signed linear): out-of-fold and in-sample, plus LST itself for context.
+    lin = tm.SignedLinear(signs).fit(Xo, yo)
+    def on_grid(v):
+        a = np.full(n, np.nan)
+        a[idx] = v
+        return a
+
+    res_oof = on_grid(oof_lin_600 - yo)
+    res_in = on_grid(lin.predict(Xo) - yo)
+    lst_full = np.where(ok, y, np.nan)
+    report["residual_morans_i"] = {
+        "neighbours": "the four cells exactly `lag` steps away (N, S, E, W); 199 permutations",
+        "lst_itself": [morans_i(lst_full, rows, cols, L, rng, PERMUTATIONS if L == 1 else 0) for L in MORAN_LAGS_CELLS],
+        "residuals_out_of_fold_600m": [morans_i(res_oof, rows, cols, L, rng, PERMUTATIONS) for L in MORAN_LAGS_CELLS],
+        "residuals_in_sample": [morans_i(res_in, rows, cols, L, rng, 0) for L in MORAN_LAGS_CELLS],
+    }
+    print(f"[e2] Moran's I OOF residuals: {report['residual_morans_i']['residuals_out_of_fold_600m']}")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / "e2_validation.json"
