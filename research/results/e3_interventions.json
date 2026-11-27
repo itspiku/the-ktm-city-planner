@@ -1,0 +1,228 @@
+{
+ "note": "Modelled change in summer surface temperature. Trees and parks come from the heat model; cool roofs from a fixed literature-based rule (8 C surface drop per fully coated roof), so roofs are exploratory and not comparable on the same evidence footing.",
+ "samples_per_kind": 150,
+ "eligibility": {
+  "trees": "room for >= 12 trees (planner capacity), not heritage",
+  "park": "open-ish cell (open space, >25% bare, or paved with <15% buildings), <40% water, not heritage; converts one 30 m cell",
+  "roofs": "any building in the 3 x 3 cell block, not heritage; coats every roof in that block"
+ },
+ "summary": [
+  {
+   "kind": "trees",
+   "tree_effect": "model",
+   "n": 150,
+   "eligible_cells": 1047,
+   "footprint_m2": {
+    "median": 360,
+    "p25": 360,
+    "p75": 360
+   },
+   "cooling_in_cell_C": {
+    "median": 0.1403,
+    "p25": 0.1269,
+    "p75": 0.2307
+   },
+   "cooling_210m_area_mean_C": {
+    "median": 0.0274,
+    "p25": 0.0266,
+    "p75": 0.0306
+   },
+   "cooling_integrated_degC_ha": {
+    "median": 0.2419,
+    "p25": 0.2317,
+    "p75": 0.2532
+   },
+   "cooling_integrated_per_100m2_footprint": {
+    "median": 0.0672,
+    "p25": 0.0644,
+    "p75": 0.0703
+   }
+  },
+  {
+   "kind": "park",
+   "tree_effect": "model",
+   "n": 150,
+   "eligible_cells": 3121,
+   "footprint_m2": {
+    "median": 900,
+    "p25": 900,
+    "p75": 900
+   },
+   "cooling_in_cell_C": {
+    "median": 0.1064,
+    "p25": 0.0748,
+    "p75": 0.1548
+   },
+   "cooling_210m_area_mean_C": {
+    "median": 0.0287,
+    "p25": 0.0204,
+    "p75": 0.0321
+   },
+   "cooling_integrated_degC_ha": {
+    "median": 0.2165,
+    "p25": 0.1688,
+    "p75": 0.2648
+   },
+   "cooling_integrated_per_100m2_footprint": {
+    "median": 0.0241,
+    "p25": 0.0188,
+    "p75": 0.0294
+   }
+  },
+  {
+   "kind": "trees",
+   "tree_effect": "consensus",
+   "n": 150,
+   "eligible_cells": 1047,
+   "footprint_m2": {
+    "median": 360,
+    "p25": 360,
+    "p75": 360
+   },
+   "cooling_in_cell_C": {
+    "median": 0.283,
+    "p25": 0.2669,
+    "p75": 0.3667
+   },
+   "cooling_210m_area_mean_C": {
+    "median": 0.0569,
+    "p25": 0.0558,
+    "p75": 0.0602
+   },
+   "cooling_integrated_degC_ha": {
+    "median": 0.5076,
+    "p25": 0.4864,
+    "p75": 0.5251
+   },
+   "cooling_integrated_per_100m2_footprint": {
+    "median": 0.141,
+    "p25": 0.1351,
+    "p75": 0.1459
+   }
+  },
+  {
+   "kind": "park",
+   "tree_effect": "consensus",
+   "n": 150,
+   "eligible_cells": 3121,
+   "footprint_m2": {
+    "median": 900,
+    "p25": 900,
+    "p75": 900
+   },
+   "cooling_in_cell_C": {
+    "median": 0.2569,
+    "p25": 0.1961,
+    "p75": 0.2956
+   },
+   "cooling_210m_area_mean_C": {
+    "median": 0.0616,
+    "p25": 0.0434,
+    "p75": 0.0658
+   },
+   "cooling_integrated_degC_ha": {
+    "median": 0.457,
+    "p25": 0.3594,
+    "p75": 0.5627
+   },
+   "cooling_integrated_per_100m2_footprint": {
+    "median": 0.0508,
+    "p25": 0.0399,
+    "p75": 0.0625
+   }
+  },
+  {
+   "kind": "roofs",
+   "tree_effect": "n/a (fixed rule)",
+   "n": 150,
+   "eligible_cells": 14636,
+   "footprint_m2": {
+    "median": 3749,
+    "p25": 2636,
+    "p75": 4500
+   },
+   "cooling_in_cell_C": {
+    "median": 2.2728,
+    "p25": 1.12,
+    "p75": 3.4481
+   },
+   "cooling_210m_area_mean_C": {
+    "median": 0.6876,
+    "p25": 0.4947,
+    "p75": 0.8352
+   },
+   "cooling_integrated_degC_ha": {
+    "median": 2.9996,
+    "p25": 2.109,
+    "p75": 3.6003
+   },
+   "cooling_integrated_per_100m2_footprint": {
+    "median": 0.08,
+    "p25": 0.08,
+    "p75": 0.08
+   }
+  },
+  {
+   "kind": "trees",
+   "tree_effect": "observed",
+   "n": 150,
+   "eligible_cells": 1047,
+   "footprint_m2": {
+    "median": 360,
+    "p25": 360,
+    "p75": 360
+   },
+   "cooling_in_cell_C": {
+    "median": 0.8098,
+    "p25": 0.7876,
+    "p75": 0.8982
+   },
+   "cooling_210m_area_mean_C": {
+    "median": 0.1667,
+    "p25": 0.1648,
+    "p75": 0.1702
+   },
+   "cooling_integrated_degC_ha": {
+    "median": 1.4942,
+    "p25": 1.4201,
+    "p75": 1.539
+   },
+   "cooling_integrated_per_100m2_footprint": {
+    "median": 0.415,
+    "p25": 0.3945,
+    "p75": 0.4275
+   }
+  },
+  {
+   "kind": "park",
+   "tree_effect": "observed",
+   "n": 150,
+   "eligible_cells": 3121,
+   "footprint_m2": {
+    "median": 900,
+    "p25": 900,
+    "p75": 900
+   },
+   "cooling_in_cell_C": {
+    "median": 0.8277,
+    "p25": 0.598,
+    "p75": 0.9161
+   },
+   "cooling_210m_area_mean_C": {
+    "median": 0.1828,
+    "p25": 0.1278,
+    "p75": 0.1886
+   },
+   "cooling_integrated_degC_ha": {
+    "median": 1.3674,
+    "p25": 1.0677,
+    "p75": 1.6571
+   },
+   "cooling_integrated_per_100m2_footprint": {
+    "median": 0.1519,
+    "p25": 0.1186,
+    "p75": 0.1841
+   }
+  }
+ ]
+}
