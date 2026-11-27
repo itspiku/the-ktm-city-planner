@@ -260,28 +260,35 @@ export class Engine {
   }
 
   // ------------------------------------------------------------------ history
-  private snapshot() {
+  private capture(): Snapshot {
     const layers: Record<string, Float32Array> = {};
     for (const k of this.mutable) layers[k] = this.L[k].slice();
-    this.history.push({
+    return {
       layers,
       trees: [...this.trees],
       coolRoofs: [...this.coolRoofs],
       removed: [...this.removed],
       shapes: [...this.shapes],
-    });
-    if (this.history.length > 40) this.history.shift();
+    };
   }
 
-  undo() {
-    const s = this.history.pop();
-    if (!s) return;
+  private apply(s: Snapshot) {
     for (const k of this.mutable) this.L[k] = s.layers[k];
     this.trees = s.trees;
     this.coolRoofs = new Set(s.coolRoofs);
     this.removed = new Set(s.removed);
     this.shapes = s.shapes;
     this.repredict(0, this.g.rows - 1, 0, this.g.cols - 1);
+  }
+
+  private snapshot() {
+    this.history.push(this.capture());
+    if (this.history.length > 40) this.history.shift();
+  }
+
+  undo() {
+    const s = this.history.pop();
+    if (s) this.apply(s);
   }
 
   reset() {
