@@ -9,7 +9,7 @@
 **[_Planning Decides the Heat: Land Use, Urban Form and Where to Act First in Central Kathmandu_](https://drive.google.com/file/d/11J-fLmdTmbwa4xsskrinwr3a6bab6tuI/view?usp=sharing)**  
 Prakash Chaudhary and Purnima Acharya
 
-<sub>🎥 [Demo video (Google Drive)](https://drive.google.com/drive/folders/1Q5vpqQBI5DG2qt2k0bdZYTWeAZM4xyTI?usp=sharing)</sub>
+🎥 **[Watch the demo video (Google Drive)](https://drive.google.com/drive/folders/1Q5vpqQBI5DG2qt2k0bdZYTWeAZM4xyTI?usp=sharing)**
 
 ![3D heat map of Central Kathmandu with landmark temperatures](docs/images/01-heat-map.jpg)
 
